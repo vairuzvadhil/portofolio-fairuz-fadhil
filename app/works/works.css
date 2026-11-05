@@ -1,0 +1,45 @@
+/* ==========================================================================
+   Works index — light page, measured from Works.png (1440 canvas).
+   Shared row/typography base lives in app/site.css; only the page-specific
+   geometry is overridden here.
+   ========================================================================== */
+
+.works-page {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  /* title line box starts at y 165, last media ends 156 before the footer */
+  padding-block: 165px 156px;
+}
+
+.works-page__title {
+  margin: 0;
+}
+
+.works-page__list {
+  margin-top: 155px;
+}
+
+@media (min-width: 768px) {
+  /* media 590 + gap 45 + text 565 = 1200 content width */
+  .works-page .work-row {
+    grid-template-columns: 590fr 565fr;
+  }
+
+  /* dashboard sits slightly higher/larger than on the home page */
+  .works-page .media-dashboard {
+    left: 14.66%;
+    top: 21.34%;
+    width: 71.44%;
+  }
+}
+
+@media (max-width: 767px) {
+  .works-page {
+    padding-block: 128px 96px;
+  }
+
+  .works-page__list {
+    margin-top: 64px;
+  }
+}
