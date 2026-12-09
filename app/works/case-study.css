@@ -1,0 +1,1921 @@
+/* ==========================================================================
+   Shared case study vocabulary.
+   Used by /works/cazbox-supply-management and /works/hukomonline-dsai so
+   both routes render the same primitives from one source. Geometry comes
+   from Figma "Study Case - Dashboard" (436:1339) and "Study Case - DSAI"
+   (674:857): content column 998, prose 793 at inset 103, section rhythm 352.
+   Route-specific rules live next to their page.
+   ========================================================================== */
+
+.case-study {
+  --cs-body-size: 20px;
+  --cs-body-line: 32px;
+  --cs-prose-width: 79.46%;
+  --cs-prose-inset: 10.32%;
+  /* Gap between a heading and the paragraph under it. */
+  --cs-body-gap: 40px;
+  /* Distance between two top-level sections. Figma runs the content on a 352px
+     auto-layout gap (Frame 204) while the blocks inside one sit 40/80/152
+     apart, so a section boundary reads as a boundary. The smaller widths scale
+     the rhythm down but must keep it above every within-section gap. */
+  --cs-section-rhythm: 352px;
+
+  background: var(--color-neutral-00);
+}
+
+/* ----------------------------------------------------------------- hero -- */
+
+/* Figma: 1440x653, linear gradient #323232 → #4f4f4f → #8a8a8a, with the
+   895x480 screenshot inset 323/173 and a fade at its bottom edge. */
+.cs-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 173px 0 0;
+  background: linear-gradient(180deg, #323232 31%, #4f4f4f 67%, #8a8a8a 100%);
+}
+
+/* The screenshot is left-aligned with the content column (Figma x 323). */
+.cs-hero__frame {
+  display: grid;
+  grid-template-columns: 203px minmax(0, 1fr);
+}
+
+.cs-hero__media {
+  position: relative;
+  grid-column: 2;
+  width: 895px;
+  max-width: 100%;
+  aspect-ratio: 895 / 480;
+  overflow: hidden;
+}
+
+.cs-hero__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+/* The screenshot fades into the gradient along its bottom 94px. */
+.cs-hero__media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 94px;
+  background: linear-gradient(180deg, rgb(50 50 50 / 0) 0%, rgb(50 50 50 / 0.5) 100%);
+  pointer-events: none;
+}
+
+/* Six component stills gather into the sampler's arrangement on load. Each
+   part is the asset's full canvas (halo included); `left`/`top` place that
+   canvas so the visible pill lands on its works-dsai.png position, and the
+   core is enlarged ~15% — Figma's slots, but bigger. */
+.cs-hero__collage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.cs-hero__part {
+  position: absolute;
+}
+
+.cs-hero__part img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cs-hero__part--label {
+  left: 19.02%;
+  top: 15.24%;
+  width: 13.43%;
+  height: 13.69%;
+}
+
+.cs-hero__part--button-yellow {
+  left: 53.97%;
+  top: 8.78%;
+  width: 29.16%;
+  height: 24.93%;
+}
+
+.cs-hero__part--chip {
+  left: 41.03%;
+  top: 34.05%;
+  width: 16.07%;
+  height: 21.97%;
+}
+
+.cs-hero__part--button-blue {
+  left: 5.49%;
+  top: 42.01%;
+  width: 29.23%;
+  height: 24.42%;
+}
+
+.cs-hero__part--tooltip {
+  left: 58.57%;
+  top: 31.83%;
+  width: 42.20%;
+  height: 45.67%;
+}
+
+.cs-hero__part--input {
+  left: 28.37%;
+  top: 66.38%;
+  width: 68.91%;
+  height: 23.97%;
+}
+
+/* -------------------------------------------------------------- article -- */
+
+.cs-article {
+  padding-top: 88px;
+  background: var(--color-neutral-00);
+}
+
+/* Figma: TOC at 126 (177 wide), content at 323 (998 wide) inside a 1200
+   container, so the layout offsets 203 on the left track. */
+.cs-layout {
+  display: grid;
+  grid-template-columns: 177px minmax(0, 1fr);
+  column-gap: 20px;
+  align-items: start;
+  padding-left: 6px;
+}
+
+.cs-content {
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ toc -- */
+
+.cs-toc {
+  position: sticky;
+  top: calc(var(--layout-header-height) + 24px);
+}
+
+.cs-toc__label {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+.cs-toc__list {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-toc__list a {
+  position: relative;
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  line-height: 18px;
+  letter-spacing: var(--letter-spacing-normal);
+  text-decoration: none;
+  transition: color var(--motion-duration-fast) ease;
+}
+
+/* A hairline sweeps in from the left on hover/focus of a non-active link.
+   The active link keeps only its colour change, so the selection reads
+   without a second underline competing with it. The rule rides the text
+   span so it matches the label width, not the full row. */
+.cs-toc__text {
+  position: relative;
+  display: inline-block;
+}
+
+.cs-toc__text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--color-neutral-11);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs-toc__text::after {
+    transition: transform var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+}
+
+.cs-toc__list a:not([aria-current="location"]):hover .cs-toc__text::after,
+.cs-toc__list a:not([aria-current="location"]):focus-visible .cs-toc__text::after {
+  transform: scaleX(1);
+}
+
+.cs-toc__list a:hover,
+.cs-toc__list a[aria-current="location"] {
+  color: var(--color-neutral-11);
+}
+
+/* -------------------------------------------------------- toc (mobile) --- */
+
+.cs-mobile-toc {
+  display: none;
+  position: sticky;
+  top: var(--layout-header-height);
+  z-index: 30;
+  background: var(--color-neutral-00);
+}
+
+/* The bar has no rule of its own: it reads as the header's bottom edge, and the
+   divider that used to sit here doubled the one under the navbar. */
+.cs-mobile-toc__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 0 var(--layout-margin-inline);
+  border: 0;
+  /* Opaque so the scrim stays behind the bar: the bar is part of the raised
+     surface, only what is outside it blurs. */
+  background: var(--color-neutral-00);
+  color: var(--color-neutral-11);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: 24px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cs-mobile-toc__icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  color: var(--color-text-secondary);
+}
+
+.cs-mobile-toc__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-mobile-toc__chevron {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-right: 1.5px solid var(--color-neutral-08);
+  border-bottom: 1.5px solid var(--color-neutral-08);
+  transform: rotate(45deg);
+}
+
+/* The chevron flip is a rotation — spatial motion, so it is only eased when
+   motion is welcome; under reduced motion it snaps. */
+@media (prefers-reduced-motion: no-preference) {
+  .cs-mobile-toc__chevron {
+    transition: transform 200ms var(--motion-ease-standard);
+  }
+}
+
+.cs-mobile-toc[data-open="true"] .cs-mobile-toc__chevron {
+  transform: rotate(225deg);
+}
+
+.cs-mobile-toc__panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--color-neutral-00);
+  border-bottom: var(--border-width-thin) solid var(--color-neutral-02);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transform-origin: top;
+  /* The panel fades and holds `visibility` under every motion preference; the
+     `translateY` slide is spatial and joins in the no-preference rule below. */
+  transition:
+    opacity var(--motion-duration-base) var(--motion-ease-standard),
+    visibility 0s linear var(--motion-duration-base);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs-mobile-toc__panel {
+    transition:
+      opacity var(--motion-duration-base) var(--motion-ease-standard),
+      transform var(--motion-duration-base) var(--motion-ease-standard),
+      visibility 0s linear var(--motion-duration-base);
+  }
+}
+
+/* Blur is on the same property as every other close-only state, so opening and
+   closing share one curve and one duration. */
+.cs-mobile-toc[data-open="true"] .cs-mobile-toc__panel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+/* The scrim lifts the panel off the page: a blurred, Neutral09-tinted curtain
+   over everything below the bar, so the open list reads as raised rather than
+   laid flush with the article. It is anchored to the bar, not the viewport:
+   `inset: 0` on a fixed layer blurred the hero as well, because at rest the bar
+   sits directly below the hero in the flow, so starting at the sticky root's
+   own top makes the curtain begin exactly where the hero ends and travel with
+   the bar until it pins under the header. It sits behind the bar and the panel
+   in the sticky root's own stacking order and never catches the pointer, so a
+   tap outside still closes the menu through the document listener. */
+.cs-mobile-toc__scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Tall enough to reach past the fold once the bar is pinned; the extra is
+     harmless because the bar and the panel paint over their share of it. */
+  height: 100vh;
+  z-index: -1;
+  background: var(--overlay-scrim-background);
+  /* Unprefixed only: the build's minifier keeps a lone `-webkit-` prefix and
+     drops the standard property when both are declared, which leaves the blur
+     unsupported here. */
+  backdrop-filter: blur(var(--overlay-scrim-blur));
+  opacity: 0;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+  pointer-events: none;
+}
+
+.cs-mobile-toc[data-open="true"] .cs-mobile-toc__scrim {
+  opacity: 1;
+}
+
+.cs-mobile-toc__list {
+  margin: 0;
+  padding: 8px 0 16px;
+  list-style: none;
+}
+
+.cs-mobile-toc__list a {
+  position: relative;
+  display: block;
+  padding: 12px var(--layout-margin-inline) 12px
+    calc(var(--layout-margin-inline) + 36px);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: 24px;
+  text-decoration: none;
+}
+
+/* Mobile shares the desktop sweep; the rule rides `.cs-toc__text` so it
+   spans the label only, and the tap target still fills the row. */
+.cs-mobile-toc__list a:not([aria-current="location"]):hover .cs-toc__text::after,
+.cs-mobile-toc__list a:not([aria-current="location"]):focus-visible .cs-toc__text::after {
+  transform: scaleX(1);
+}
+
+.cs-mobile-toc__list a[aria-current="location"] {
+  color: var(--color-neutral-11);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ---------------------------------------------------------------- intro -- */
+
+/* Figma: eyebrow 12/18, title 44/66, summary 20/32 — all 793 wide at 103. */
+.cs-eyebrow {
+  width: var(--cs-prose-width);
+  margin: 0 0 0 var(--cs-prose-inset);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+.cs-title {
+  width: var(--cs-prose-width);
+  margin: 24px 0 0 var(--cs-prose-inset);
+  color: var(--color-neutral-11);
+  font-size: 44px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 66px;
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+.cs-summary {
+  width: var(--cs-prose-width);
+  margin: 16px 0 0 var(--cs-prose-inset);
+  color: var(--color-text-secondary);
+  font-size: var(--cs-body-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--cs-body-line);
+}
+
+/* Meta row: four columns starting at 0 / 246 / 494 / 748 in the 793 track.
+   Proportional tracks keep those Figma offsets at the 1440 canvas and still
+   fit the narrower content column between 1100px and 1199px. The last track
+   holds TOOLS, which carries four entries in the DSAI frame — it needs a
+   floor wide enough for the longest one ("Figma Design") to stay on one
+   line, so the track is sized in px against the prose width. */
+.cs-meta {
+  display: grid;
+  grid-template-columns: 246fr 248fr 254fr minmax(78px, 45fr);
+  width: var(--cs-prose-width);
+  margin: 44px 0 0 var(--cs-prose-inset);
+  padding-bottom: 44px;
+  border-bottom: var(--border-width-thin) solid var(--color-neutral-02);
+}
+
+.cs-meta__item {
+  min-width: 0;
+}
+
+.cs-meta__label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+  letter-spacing: var(--letter-spacing-normal);
+  text-transform: uppercase;
+}
+
+.cs-meta dd {
+  margin: 12px 0 0;
+  color: var(--color-neutral-11);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+}
+
+.cs-meta dd span {
+  display: block;
+}
+
+/* A team member name is always underlined; the role arrives on hover/focus. */
+.cs-meta__member {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: default;
+}
+
+/* Fixed so the tooltip tracks the pointer; the offset clears the cursor.
+   Figma `tooltip-role`: 12/16 padding, 2px gap, name over role. */
+.cs-team-tooltip {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border-radius: var(--radius-tooltip);
+  background: var(--color-neutral-02);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  letter-spacing: var(--letter-spacing-normal);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.cs-team-tooltip__name {
+  color: var(--color-neutral-10);
+  font-weight: var(--font-weight-semibold);
+}
+
+.cs-team-tooltip__role {
+  color: var(--color-text-on-tint);
+  font-weight: var(--font-weight-medium);
+}
+
+.cs-stat {
+  width: var(--cs-stat-width, var(--cs-prose-width));
+  margin: 45px 0 0 var(--cs-prose-inset);
+}
+
+.cs-stat__label {
+  margin: 0;
+  color: var(--color-neutral-11);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+  letter-spacing: var(--letter-spacing-normal);
+  text-transform: uppercase;
+}
+
+.cs-stat__value {
+  margin: 8px 0 0;
+  color: var(--color-neutral-11);
+  font-size: var(--font-size-heading-2);
+  font-weight: var(--font-weight-semibold);
+  line-height: 54px;
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+.cs-stat__caption {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+}
+
+/* --------------------------------------------------------------- media --- */
+
+.cs-shot {
+  margin: 0;
+}
+
+/* Every `shot`/`video` block renders inside this wrapper; the gap above it is
+   the block rhythm, so it belongs to the block, not to a route. */
+.cs-shot-wrap {
+  margin-top: 40px;
+}
+
+.cs-shot__media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-neutral-01);
+}
+
+/* A panel-framed shot: the container takes the panel ratio (from the inline
+   `--cs-shot-ratio`) and the asset is contained inside it, so a screenshot
+   whose own ratio differs from the panel is letterboxed on the panel surface
+   rather than cropped. Figma draws the gallery/overview panels this way. */
+.cs-shot__media--panel {
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--cs-shot-ratio);
+}
+
+.cs-shot__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cs-shot__media--panel img {
+  object-fit: contain;
+}
+
+/* A panel whose asset is placed by Figma geometry, not centred. The box comes
+   in as a share of the panel (the `--cs-box-*` custom properties), so a crop
+   lands exactly where Figma draws it — flush to a corner or offset — instead of
+   being letterboxed in the middle. Used by the Solution showcase and the
+   overview previews. */
+.cs-shot__media--boxed img {
+  position: absolute;
+  left: var(--cs-box-left);
+  top: var(--cs-box-top);
+  width: var(--cs-box-width);
+  height: var(--cs-box-height);
+  object-fit: cover;
+}
+
+/* Recordings keep their own ratio inside the 997px column, so the box grows to
+   the video's height instead of cropping it or letterboxing it against a
+   panel. */
+.cs-shot__media video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cs-caption {
+  margin: 16px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: 24px;
+}
+
+/* -------------------------------------------------------------- sections -- */
+
+.cs-section {
+  margin-top: var(--cs-section-rhythm);
+  scroll-margin-top: calc(var(--layout-header-height) + 24px);
+}
+
+.cs-section__label {
+  width: var(--cs-prose-width);
+  margin: 0 0 0 var(--cs-prose-inset);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: 24px;
+}
+
+.cs-heading {
+  width: var(--cs-prose-width);
+  margin: 12px 0 0 var(--cs-prose-inset);
+  color: var(--color-neutral-11);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+.cs-heading--lead {
+  color: var(--color-neutral-11);
+  font-size: var(--cs-body-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--cs-body-line);
+  letter-spacing: 0;
+}
+
+.cs-body {
+  width: var(--cs-prose-width);
+  margin: var(--cs-body-gap) 0 0 var(--cs-prose-inset);
+  color: var(--color-text-secondary);
+  font-size: var(--cs-body-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--cs-body-line);
+}
+
+.cs-body--tight {
+  margin-top: 32px;
+}
+
+/* Figma frames in both studies set an emphasised paragraph in the primary text
+   colour (neutral-11) rather than the shared secondary (neutral-08). A route
+   that wanted a different colour now says so in its own sheet, scoped. */
+.cs-body--strong {
+  margin-top: var(--cs-body-gap);
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* A subheading is the `strong` paragraph set at the body rhythm, so it gives
+   the colour back and keeps only the type change. */
+.cs-subheading {
+  margin-bottom: 0;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-regular);
+}
+
+.cs-body--roles {
+  margin-top: 32px;
+}
+
+.cs-body strong {
+  color: var(--color-neutral-11);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* A note set off by a rule, as in Figma "The core issue was…" blocks. */
+.cs-note {
+  display: flex;
+  gap: 17px;
+  width: var(--cs-prose-width);
+  margin: 40px 0 0 var(--cs-prose-inset);
+  color: var(--color-neutral-11);
+  font-size: var(--cs-body-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--cs-body-line);
+}
+
+.cs-note::before {
+  content: "";
+  flex: 0 0 2px;
+  background: var(--color-neutral-11);
+}
+
+.cs-note p {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------- pullquote -- */
+
+/* Figma Frame 34: 793 wide, 2px rule, 684 of text at 20/32 SemiBold. */
+.cs-pullquote {
+  width: var(--cs-prose-width);
+  margin: 80px 0 0 var(--cs-prose-inset);
+  padding-left: 19px;
+  border-left: 2px solid var(--color-neutral-11);
+  color: var(--color-neutral-11);
+  font-size: var(--cs-body-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--cs-body-line);
+}
+
+.cs-pullquote p {
+  margin: 0;
+}
+
+.cs-pullquote--wide {
+  margin-top: 152px;
+}
+
+/* The 32px question set as a large centred statement. */
+.cs-question {
+  width: var(--cs-prose-width);
+  margin: 32px 0 0 var(--cs-prose-inset);
+  color: var(--color-neutral-11);
+  font-size: 32px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 48px;
+  letter-spacing: var(--letter-spacing-normal);
+  text-align: center;
+}
+
+/* Figma Frame 48: the lede sits centred above the question, at 20/32
+   Regular in Figma Neutral08 (raised to the secondary token for contrast). */
+.cs-question-lede {
+  width: var(--cs-prose-width);
+  margin: 0 0 0 var(--cs-prose-inset);
+  color: var(--color-text-secondary);
+  font-size: var(--cs-body-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--cs-body-line);
+  text-align: center;
+}
+
+.cs-question p {
+  margin: 0;
+}
+
+/* Figma Frame 48 (978:395): the How-Might-We block is a 793x196 Neutral01
+   panel, radius 24, padding 44 all round, with the 705-wide question centred
+   inside it. Before it was only inset padding with no surface. */
+.cs-question--hmw {
+  width: var(--cs-prose-width);
+  max-width: 100%;
+  margin: 40px 0 0 var(--cs-prose-inset);
+  padding: 44px;
+  background: var(--color-neutral-01);
+  border-radius: var(--radius-2xl);
+  text-align: center;
+  font-size: 24px;
+  line-height: 36px;
+}
+
+.cs-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------- gallery -- */
+
+.cs-step + .cs-step {
+  margin-top: 152px;
+}
+
+.cs-step__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 152px;
+  align-items: start;
+}
+
+/* A pair of media with the tighter 40px gap Figma uses inside a section. */
+.cs-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 40px;
+  align-items: start;
+}
+
+/* --------------------------------------------------------------- stills --- */
+
+/* Figma Frame 165 (994:436): two 481x437 panels 32px apart. Each frames a
+   437x332 window inset +44 left / +52 top, flush to the right and bottom.
+   The window matches the asset ratio, so nothing is cropped. The left panel
+   is the dark token JSON (neutral-11), the right panel the DESIGN.md doc
+   (neutral-01). */
+.cs-stills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 152px;
+}
+
+.cs-stills__item {
+  margin: 0;
+}
+
+.cs-stills__frame {
+  position: relative;
+  aspect-ratio: 481 / 437;
+  padding: 52px 0 53px 44px;
+  border-radius: var(--radius-lg);
+  background: var(--color-neutral-01);
+}
+
+.cs-stills__frame--neutral-11 {
+  background: var(--color-neutral-11);
+}
+
+.cs-stills__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+/* --------------------------------------------------------------- panels --- */
+
+/* Figma Frame 190: three panels stacked in one section, each media block 996
+   wide with a 16px label and a 16px description below it. */
+/* Figma Frame 43 ends at 72 and Frame 190 starts at 136, so the first panel
+   sits 64px below the heading — wider than the shared 40px block gap. */
+.cs-panels {
+  margin-top: 64px;
+}
+
+.cs-panel {
+  margin: 0;
+}
+
+.cs-panel + .cs-panel {
+  margin-top: 152px;
+}
+
+.cs-panel__media {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-neutral-01);
+}
+
+.cs-panel__media video,
+.cs-panel__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cs-panel__caption {
+  margin: 16px 0 0;
+}
+
+/* Figma Frame 161 (941:702): the Token-Driven panel is a 996x524 surface with
+   its 932-wide asset inset 32 on each side and flush to the top, so the grey
+   frame reads above the caption. The text panels keep their own ratio. */
+.cs-panel__media--overhang {
+  aspect-ratio: 996 / 524;
+  padding: 0 32px;
+}
+
+.cs-panel__media--overhang img {
+  height: auto;
+}
+
+.cs-panel__label {
+  margin: 0;
+  color: var(--color-neutral-11);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+}
+
+.cs-panel__description {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: 24px;
+}
+
+/* Figma's second caption box is 594 wide, so it wraps to two lines while its
+   siblings run the full 996. Kept for parity with Frame 190. */
+.cs-panel:nth-child(2) .cs-panel__description {
+  max-width: 594px;
+}
+
+/* ---------------------------------------------------------------- cards --- */
+
+/* Figma Frame 146 (856:563): three 317-wide cards, 23px gap, fill #fffcdd
+   (surface-quote color), radius 24, padding 44. The outer cards tilt +4°/-4°
+   about their centres, which pushes them ~10px past the row. The block sits
+   80px below the opening paragraph. */
+.cs-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 23px;
+  align-items: start;
+  margin: 80px 0 0;
+  padding: 0 0 10px;
+  list-style: none;
+}
+
+.cs-cards__item {
+  padding: 44px;
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface-quote);
+}
+
+/* The outer cards tilt about their centres; the row reserves the 10px their
+   rotated bounds reach so the following question keeps Figma's rhythm. */
+.cs-cards__item:nth-child(1) {
+  transform: rotate(4deg);
+}
+
+.cs-cards__item:nth-child(3) {
+  transform: rotate(-4deg);
+}
+
+/* Figma card01: 16/24 Medium title (Figma Neutral07, raised to the secondary
+   token for contrast on the #fffcdd card), 20/32 Medium body in the
+   quote text colour, 10px apart. */
+.cs-cards__title {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: 24px;
+}
+
+.cs-cards__body {
+  margin: 10px 0 0;
+  color: var(--color-text-quote);
+  font-size: var(--cs-body-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--cs-body-line);
+}
+
+/* Figma Frame 48 is a separate frame 352px below the cards, 248 tall with the
+   44px inset above the lede and below the question. */
+.cs-challenge__question {
+  margin-top: 352px;
+  padding: 44px 0;
+}
+
+/* Figma separates a paragraph from the panel above it by 40px, while a
+   heading only sits 32px above the first paragraph. A note that follows a
+   paragraph follows the same 32px body rhythm; one that follows a shot keeps
+   the wider 40px. */
+.cs-shot-wrap + .cs-body,
+.cs-stills + .cs-note,
+.cs-shot-wrap + .cs-note {
+  margin-top: 40px;
+}
+
+.cs-body + .cs-note {
+  margin-top: 32px;
+}
+
+/* --------------------------------------------------------------- points --- */
+
+/* Figma Frame 164: three statements separated by hairline rules. The block is
+   792 wide at the prose inset (not the full 997 column), each row is 24/36
+   SemiBold with 24px above and below, and the first sits flush to the top. */
+.cs-points {
+  width: var(--cs-prose-width);
+  margin: 32px 0 0 var(--cs-prose-inset);
+  padding: 0;
+  list-style: none;
+}
+
+.cs-points__item {
+  padding: 24px 0;
+  border-bottom: var(--border-width-thin) solid var(--color-neutral-02);
+  color: var(--color-neutral-11);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+.cs-points__item:first-child {
+  padding-top: 0;
+}
+
+/* ------------------------------------------------------------- overview --- */
+
+/* Figma Frame 117: 998x1010. Two 489x448 panels with a 20px gap, then a
+   997x542 chart panel inset from the pair by another 20px. */
+.cs-overview {
+  margin-top: 152px;
+}
+
+.cs-overview__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.cs-chart {
+  margin: 20px 0 0;
+}
+
+/* Figma Group 135: a 997x542 panel with the 790x462 chart flush to the top
+   (y=0) and inset 104 from the left. The chart is placed by its own `box`, so
+   the panel takes the Figma ratio and carries no centring padding. */
+.cs-chart__panel {
+  position: relative;
+  aspect-ratio: var(--cs-shot-ratio, 997 / 542);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-neutral-01);
+}
+
+.cs-chart__panel img {
+  display: block;
+}
+
+/* Figma Group 111: 997x577 light panel holding the ecosystem diagram. */
+.cs-landscape {
+  margin: 40px 0 0;
+}
+
+.cs-landscape__panel {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 997 / 577;
+  padding: 68px 101px;
+  border-radius: var(--radius-lg);
+  background: var(--color-neutral-01);
+}
+
+.cs-landscape__panel img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Flow diagram: a white card with a hairline border, sized by the recording
+   itself (1892x1052) so the diagram is neither cropped nor letterboxed. */
+.cs-flow {
+  margin: 40px 0 0;
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--color-neutral-04);
+  border-radius: var(--radius-lg);
+  background: var(--color-neutral-00);
+}
+
+.cs-flow video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ------------------------------------------------------------- evidence --- */
+
+/* Figma Group 112: 972 wide at x=336 — 13 inside the 998 content column.
+   Cards are 301 / 285 / 302 with 42px gutters and a ±4° tilt. */
+.cs-evidence {
+  display: grid;
+  grid-template-columns: 301fr 285fr 302fr;
+  column-gap: 42px;
+  align-items: start;
+  width: 97.4%;
+  margin: 80px 0 0 1.3%;
+  /* The tilted cards reach 10px past their untransformed boxes, and Figma
+     measures the group from that rotated bounds — so the block reserves it. */
+  padding: 0 0 10px;
+  list-style: none;
+}
+
+.cs-evidence__card {
+  padding: 24px;
+  background: var(--color-surface-note);
+}
+
+.cs-evidence__card:nth-child(1) {
+  margin-top: 50px;
+  transform: rotate(4deg);
+}
+
+.cs-evidence__card:nth-child(3) {
+  margin-top: 38px;
+  transform: rotate(-4deg);
+}
+
+.cs-evidence__title {
+  margin: 0;
+  color: var(--color-neutral-11);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+}
+
+.cs-evidence__body {
+  margin: 32px 0 0;
+  color: var(--color-text-on-tint);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: 24px;
+}
+
+/* ---------------------------------------------------------- testimonial --- */
+
+/* Figma Frame 215: 913x814 stage. Arrows are 58px circles pinned at the
+   vertical centre, the card stack sits between them, and the 250-wide control
+   bar (progress pill + pause button, node 1365:538) follows under it. */
+.cs-deck {
+  --cs-quote-bg: var(--color-surface-quote-merchant);
+  --cs-quote-border: var(--color-border-quote-merchant);
+  --cs-quote-text: var(--color-text-quote-merchant);
+
+  /* Card rhythm. Figma sets the quote at 20/32 with a 36px gap above it and a
+     56px bottom pad, but the longest back card then reaches ~819px and the deck
+     runs to ~938px, pushing the progress bar below a laptop viewport. The deck
+     keeps the 20px size and tightens the leading, gaps and padding so the
+     cards, the stage and the controls all stay bounded. */
+  --cs-deck-line: 26px;
+  --cs-deck-quote-gap: 22px;
+  --cs-deck-card-pad: 22px 22px 36px;
+  /* Height of the fan stage: the tallest rotated card plus a hair, so the deck
+     hugs the cards instead of the fixed 814px Figma canvas. */
+  --cs-deck-stage: 656px;
+
+  width: min(100%, 913px);
+  margin: 80px auto 0;
+}
+
+.cs-deck__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 58px;
+  align-items: center;
+  column-gap: 80px;
+  min-height: var(--cs-deck-stage);
+}
+
+.cs-deck__stack {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--cs-deck-stage);
+}
+
+.cs-testimonial {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: 488px;
+  margin: 0;
+  padding: var(--cs-deck-card-pad);
+  border: var(--border-width-thin) solid var(--cs-quote-border);
+  background: var(--cs-quote-bg);
+  color: var(--cs-quote-text);
+  font-family: var(--font-family-serif);
+  text-align: center;
+  /* Position is owned entirely by motion.dev (x/y/rotate animated inline);
+     CSS only centres the box so the animated translate starts from zero. */
+  translate: -50% -50%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+/* Figma Group 146: the three cards are the same 488px width and fully opaque;
+   only the tilt and offset fan them. Heights come from the quote itself, so a
+   long quote grows its own card rather than a shared fixed height. */
+
+/* Colours follow the role (Figma card-testi 1-3): Merchant is the yellow front
+   card, Operations the green one, Reviewers the pink one. */
+.cs-testimonial[data-tone="operations"] {
+  --cs-quote-bg: var(--color-surface-quote-operations);
+  --cs-quote-border: var(--color-border-quote-operations);
+  --cs-quote-text: var(--color-text-quote-operations);
+}
+
+.cs-testimonial[data-tone="reviewer"] {
+  --cs-quote-bg: var(--color-surface-quote-reviewer);
+  --cs-quote-border: var(--color-border-quote-reviewer);
+  --cs-quote-text: var(--color-text-quote-reviewer);
+}
+
+.cs-testimonial[data-active] {
+  cursor: grab;
+}
+
+.cs-testimonial[data-active]:active {
+  cursor: grabbing;
+}
+
+.cs-testimonial__role {
+  color: var(--cs-quote-text);
+  font-size: var(--cs-body-size);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--cs-deck-line);
+}
+
+.cs-testimonial blockquote {
+  margin: var(--cs-deck-quote-gap) 0 0;
+}
+
+/* Figma card-testi: the quote is set in Averia Serif Libre Light (300) split
+   into paragraphs, with blank-line gaps between them. The leading and gaps are
+   tightened from Figma's 32/36 so the longest card stays inside the stage. */
+.cs-testimonial blockquote p {
+  margin: 0;
+  color: var(--cs-quote-text);
+  font-size: var(--cs-body-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--cs-deck-line);
+}
+
+.cs-testimonial blockquote p + p {
+  margin-top: var(--cs-deck-quote-gap);
+}
+
+.cs-deck__arrow {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: var(--border-width-thin) solid var(--color-neutral-04);
+  border-radius: 50%;
+  background: var(--color-neutral-00);
+  color: var(--color-neutral-11);
+  cursor: pointer;
+}
+
+.cs-deck__arrow svg {
+  width: 24px;
+  height: 24px;
+}
+
+.cs-deck__arrow:hover {
+  border-color: var(--color-neutral-08);
+}
+
+.cs-deck__arrow:focus-visible {
+  outline: 2px solid var(--color-neutral-11);
+  outline-offset: 2px;
+}
+
+/* Figma Frame 213: a 250-wide row holding the 178x56 progress pill and the
+   56x56 pause button, 16px apart. */
+.cs-deck__controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+/* Figma Frame 211: a 178-wide pill (24px side padding, 8px gap) holding a
+   98x8 track and two 8x8 dots. The track is the running slide. */
+.cs-deck__progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 24px;
+  border-radius: var(--radius-full);
+  background: var(--color-neutral-01);
+}
+
+.cs-deck__segment {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-neutral-04);
+}
+
+/* The active slide stretches into the 98-wide track; the fill inside grows
+   over the full autoplay window. Both widths animate so the track and its fill
+   agree. */
+.cs-deck__segment.is-active {
+  width: 98px;
+}
+
+.cs-deck__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-neutral-10);
+  transform-origin: left center;
+  /* The fill runs for the full duration and holds its end width; pausing the
+     deck flips `animation-play-state` so it freezes mid-fill instead of
+     snapping back. It starts paused, so an out-of-view deck shows an empty
+     track and begins filling the moment it scrolls in. The fallback matches
+     `AUTOPLAY_MS` in the component. */
+  animation: cs-deck-fill var(--cs-deck-duration, 25000ms) linear forwards;
+  animation-play-state: paused;
+}
+
+.cs-deck__progress[data-running] .cs-deck__fill {
+  animation-play-state: running;
+}
+
+@keyframes cs-deck-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No autoplay runs under reduced motion, so the active track reads as a
+     static filled indicator instead of an empty bar. */
+  .cs-deck__fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+
+.cs-deck__pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-neutral-01);
+  color: var(--color-neutral-10);
+  cursor: pointer;
+}
+
+.cs-deck__pause:hover {
+  background: var(--color-neutral-02);
+}
+
+.cs-deck__pause:focus-visible {
+  outline: 2px solid var(--color-neutral-11);
+  outline-offset: 2px;
+}
+
+.cs-deck__pause svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------------------------------------------------------------- goals --- */
+
+/* Figma Frame 95: four 489x332 grey cards, image pinned bottom-right. */
+.cs-goals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 80px;
+}
+
+.cs-goal {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 489 / 332;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--color-neutral-01);
+}
+
+.cs-goal__title {
+  width: 80%;
+  margin: 0;
+  color: var(--color-neutral-10);
+  font-size: var(--cs-body-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--cs-body-line);
+}
+
+.cs-goal__role {
+  position: absolute;
+  left: 24px;
+  bottom: 62px;
+  z-index: 1;
+  margin: 0;
+  color: var(--color-neutral-11);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+}
+
+.cs-goal__name {
+  position: absolute;
+  left: 24px;
+  bottom: 38px;
+  z-index: 1;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: 24px;
+}
+
+.cs-goal__art {
+  position: absolute;
+  height: auto;
+}
+
+/* Illustration offsets from each card's Figma geometry, expressed as a
+   share of the 489x332 card so they scale with it. */
+.cs-goal--one .cs-goal__art {
+  left: 53.8%;
+  top: 38.6%;
+  width: 45.8%;
+}
+
+.cs-goal--two .cs-goal__art {
+  left: 44.2%;
+  top: 43.4%;
+  width: 55.8%;
+}
+
+.cs-goal--three .cs-goal__art {
+  left: 50.5%;
+  top: 34.3%;
+  width: 49.5%;
+}
+
+.cs-goal--four .cs-goal__art {
+  left: 52.6%;
+  top: 32.8%;
+  width: 47.4%;
+}
+
+/* ------------------------------------------------------------- gallery ---- */
+
+/* Figma Frame 183: four steps. Each full panel is 997 wide — 644 tall for the
+   first step, 500 for the rest — and every caption sits 16px under it. The
+   section carries the `solution` variant, which restates the rhythm the shared
+   `.cs-section` already sets. */
+.cs-solution {
+  margin-top: var(--cs-section-rhythm);
+}
+
+/* ------------------------------------------------------------ next work --- */
+
+/* Figma Frame 210/118 paints a #141414 band. The 488×316 #323232 panel that
+   wraps the illustration only reads against a darker band, so the band — not
+   the panel — is the inverse surface. */
+.cs-next {
+  margin-top: var(--cs-section-rhythm);
+  padding-block: 72px;
+  background: var(--color-background-inverse);
+  color: var(--color-text-inverse);
+}
+
+.cs-next__link {
+  display: grid;
+  grid-template-columns: auto 488px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  width: calc(100% - 202px);
+  margin-left: 202px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cs-next__label {
+  margin-top: 0;
+  color: var(--color-text-inverse-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.cs-next__title {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--color-neutral-00);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-title);
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+.cs-next__link:hover .cs-next__title {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* Figma wraps the preview in a 488×316 #323232 panel. The panel is the frame;
+   the preview inside reuses the beranda/works `.media-*` rules, which anchor
+   the dashboard flush to the bottom instead of centring it. The panel ratio
+   matches the 692×448 card closely enough that those percentages carry over. */
+.cs-next__media {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--next-work-panel-ratio);
+  overflow: hidden;
+  background: var(--next-work-panel-background);
+}
+
+/* ------------------------------------------------------------ responsive -- */
+
+@media (max-width: 1199px) {
+  .cs-hero {
+    padding-top: 152px;
+  }
+
+  .cs-hero__media {
+    margin-right: 0;
+    width: min(895px, 100%);
+  }
+
+  .cs-title {
+    font-size: 36px;
+    line-height: 54px;
+  }
+
+  /* Below the 998 content column the 301/285/302 tracks and 42px gutters no
+     longer fit, so the evidence row evens out to three equal tracks. */
+  .cs-evidence {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 1099px) {
+  .case-study {
+    --cs-prose-width: 100%;
+    --cs-prose-inset: 0;
+    /* The widest gap inside a section is still 152 here, so 320 keeps a 2.1×
+       separation instead of collapsing onto the block rhythm. */
+    --cs-section-rhythm: 320px;
+  }
+
+  .cs-hero {
+    padding-top: 96px;
+  }
+
+  .cs-hero__frame {
+    display: block;
+  }
+
+  .cs-hero__media {
+    width: 100%;
+  }
+
+  .cs-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cs-toc {
+    display: none;
+  }
+
+  .cs-mobile-toc {
+    display: block;
+  }
+
+  /* Ten sections do not fit under the bar on a phone; without a cap the list
+     runs past the viewport and the last links can never be reached. */
+  .cs-mobile-toc__panel {
+    max-height: calc(100svh - var(--layout-header-height) - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .cs-article {
+    padding-top: 0;
+  }
+
+  .cs-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 28px;
+  }
+
+  .cs-section {
+    margin-top: var(--cs-section-rhythm);
+    scroll-margin-top: 160px;
+  }
+
+  .cs-pair {
+    margin-top: 40px;
+  }
+
+  .cs-pullquote--wide {
+    margin-top: 96px;
+  }
+
+  .cs-next {
+    margin-top: var(--cs-section-rhythm);
+  }
+
+  .cs-next__link {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .cs-next__media {
+    grid-row: 2;
+    width: min(100%, 488px);
+  }
+
+  .cs-next__title {
+    grid-row: 3;
+  }
+
+  .cs-cards {
+    gap: 20px;
+  }
+
+  .cs-challenge__question {
+    margin-top: 152px;
+  }
+
+  .cs-goals {
+    margin-top: 72px;
+  }
+
+  /* Narrower than the 913px stage: the 80px column gaps no longer fit, so the
+     deck keeps its layout and just tightens the gutters; the stage height comes
+     from the shared `--cs-deck-stage` so the cards are never clipped. */
+  .cs-deck__stage {
+    column-gap: 24px;
+  }
+
+  .cs-deck {
+    margin-top: 96px;
+  }
+}
+
+@media (max-width: 767px) {
+  .case-study {
+    /* Body 2/16 — the nearest Figma step below the desktop Body 1/20. The old
+       16/26 pairing used a 26px leading that exists on no Figma text style. */
+    --cs-body-size: 16px;
+    --cs-body-line: 24px;
+    /* The widest gap inside a section drops to 88 here; 248 keeps a 2.8×
+       separation so each section reads as one screen of the story. */
+    --cs-section-rhythm: 248px;
+  }
+
+  .cs-hero {
+    padding-top: 72px;
+  }
+
+  .cs-title {
+    margin-top: 16px;
+    font-size: 32px;
+    line-height: 48px;
+  }
+
+  .cs-meta {
+    margin-top: 32px;
+    padding-bottom: 28px;
+  }
+
+  .cs-stat {
+    margin-top: 32px;
+  }
+
+  .cs-stat__value {
+    font-size: 32px;
+    line-height: 48px;
+  }
+
+  .cs-section {
+    margin-top: var(--cs-section-rhythm);
+  }
+
+  .cs-heading {
+    font-size: 24px;
+    line-height: 36px;
+  }
+
+  .cs-body {
+    margin-top: 20px;
+  }
+
+  .cs-note {
+    margin-top: 20px;
+  }
+
+  .cs-question {
+    font-size: 24px;
+    line-height: 36px;
+  }
+
+  .cs-question-lede {
+    margin-top: 24px;
+  }
+
+  /* The How-Might-We panel drops its desktop inset and 44px padding so the
+     panel still fits the prose column on a phone. */
+  .cs-question--hmw {
+    width: 100%;
+    margin: 24px 0 0;
+    padding: 24px;
+    font-size: 20px;
+    line-height: 32px;
+  }
+
+  .cs-shot-wrap {
+    margin-top: 24px;
+  }
+
+  /* The single-column stack keeps the ±4° tilt from the base rules. Insetting
+     the row by half the rotated overhang lets the tilted corners stay inside
+     the viewport instead of forcing a horizontal scroll. */
+  .cs-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 24px;
+    padding-inline: 12px;
+  }
+
+  .cs-cards__item {
+    padding: 32px 24px;
+  }
+
+  .cs-challenge__question {
+    margin-top: 88px;
+    padding: 24px 0;
+  }
+
+  /* Two 481px-wide stills cannot sit side by side here. */
+  .cs-stills {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 56px;
+  }
+
+  .cs-stills__frame {
+    aspect-ratio: auto;
+    padding: 24px;
+  }
+
+  .cs-stills__frame img {
+    height: auto;
+    object-fit: contain;
+  }
+
+  .cs-panel + .cs-panel {
+    margin-top: 88px;
+  }
+
+  .cs-points__item {
+    font-size: 20px;
+    line-height: 32px;
+  }
+
+  .cs-overview {
+    margin-top: 64px;
+  }
+
+  .cs-overview__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The chart is box-positioned by Figma geometry as a share of the panel, so
+     its 104/0 insets scale with the panel and no padding override is needed
+     here — the old 103/104 desktop insets no longer apply. */
+  .cs-landscape__panel {
+    padding: 32px 20px;
+  }
+
+  .cs-flow {
+    margin-top: 32px;
+  }
+
+  .cs-evidence {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .cs-evidence__card:nth-child(1),
+  .cs-evidence__card:nth-child(3) {
+    margin-top: 0;
+  }
+
+  .cs-goals {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 48px;
+  }
+
+  .cs-goal {
+    aspect-ratio: auto;
+    min-height: 320px;
+  }
+
+  .cs-deck {
+    margin-top: 48px;
+
+    /* A phone has no room for Figma's 20/32 leading: the quote drops to the
+       16/24 body token with a space-4 paragraph gap and a space-4/space-5 pad,
+       so the three-card stack stays a bounded height instead of a full screen
+       of text and the progress bar stays reachable. */
+    --cs-deck-line: 24px;
+    --cs-deck-quote-gap: 16px;
+    --cs-deck-card-pad: 16px 16px 24px;
+  }
+
+  /* The stage collapses to a single column: arrows move under the stack and
+     the cards fill the available width instead of their desktop sizes. */
+  .cs-deck__stage {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
+    min-height: 0;
+  }
+
+  /* The cards are absolutely positioned on a fixed-height desktop stack. On a
+     phone their content is taller than that stack, so they share one grid cell
+     (stacking while the tallest sets the height) and drop the absolute
+     positioning. The fan comes from the widths instead of an x offset (which
+     would push a corner off a 320px screen): the front card is the narrowest
+     and the two behind it a touch wider, mirroring how Figma's rotated back
+     cards read wider than the front. Capping both widths leaves side breathing
+     room so the card no longer runs to the screen edge. */
+  .cs-deck__stack {
+    display: grid;
+    place-items: center;
+    height: auto;
+    min-height: 0;
+  }
+
+  .cs-testimonial {
+    grid-area: 1 / 1;
+    position: static;
+    translate: none;
+    width: min(92%, 440px);
+    padding: var(--cs-deck-card-pad);
+  }
+
+  .cs-testimonial[data-depth="1"],
+  .cs-testimonial[data-depth="2"] {
+    width: min(96%, 452px);
+  }
+
+  .cs-deck__arrow {
+    display: none;
+  }
+
+  /* Arrows are hidden here, so the controls take the deck's own spacing
+     instead of the desktop 80px gap under the stage. */
+  .cs-deck__controls {
+    margin-top: 24px;
+    order: 3;
+  }
+
+  .cs-pullquote {
+    margin-top: 40px;
+    padding-left: 16px;
+  }
+
+  .cs-pullquote--wide {
+    margin-top: 64px;
+  }
+
+  .cs-body--roles {
+    margin-top: 40px;
+  }
+
+  .cs-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .cs-step + .cs-step {
+    margin-top: 56px;
+  }
+
+  .cs-step__pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 56px;
+  }
+
+  /* On a phone a showcase panel keeps the same neutral-01 container as desktop:
+     the panel holds the Figma panel ratio and the crop sits at its Figma box, so
+     the surface frames the screenshot with a visible margin instead of the image
+     bleeding to the edge (which erased the container). The pairs stack into one
+     column at the panel ratio (488.5 x 500.5), not a forced square, and the four
+     full panels keep their landscape ratio (1.305-2.012), so every shot reads as
+     a container with the screenshot inside it, matching desktop. */
+  .cs-gallery .cs-shot__media--panel {
+    aspect-ratio: var(--cs-shot-ratio);
+  }
+
+  .cs-caption {
+    margin-top: 12px;
+  }
+
+  .cs-next {
+    margin-top: var(--cs-section-rhythm);
+    padding-block: 48px;
+  }
+
+  .cs-next__media {
+    width: 100%;
+  }
+}

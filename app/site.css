@@ -1,17 +1,17 @@
 /* ==========================================================================
    Fairuz Fadhil portfolio — site styles (Beranda)
    Tokens live in "design system/tokens.css" (imported first in app/layout.tsx).
-   Rules kept from the design system:
+   Rules kept from the Figma design system:
    - flat, no shadows; layers differ by background color only
-   - static elements sharp (radius 0), interactive elements pill
+   - static surfaces square (radius 0), controls rounded (radius 20)
    - monochrome UI; color comes from project artwork
    ========================================================================== */
 
 :root {
   /* Map next/font families onto the design-system font tokens */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-  --font-display: var(--font-anton), "Archivo Narrow", "Oswald", sans-serif;
+  --font-family-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-family-display: var(--font-anton), "Archivo Narrow", "Oswald", sans-serif;
 
   --hero-ratio: 1440 / 1202;
 }
@@ -57,14 +57,25 @@ img {
   outline-offset: 4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+/* Route-change curtain (components/page-transition.tsx). A flat dark panel over
+   everything but the fullscreen menu, so a page swap happens behind it instead
+   of flashing. `pointer-events: none` keeps it from ever swallowing a click;
+   motion.dev drives `opacity` inline, so it is only ever a painted layer. */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: var(--color-background-inverse);
+  pointer-events: none;
+  opacity: 0;
 }
+
+/* Reduced motion is handled per-rule, not by a global timer override: a global
+   `animation-duration: 0.01ms !important` both makes some transitions snap and
+   cannot express "no animation at all" (constitution V). Spatial motion — the
+   header slide, the menu-link lift — is gated on
+   `(prefers-reduced-motion: no-preference)` at the rule that owns it, while
+   non-motion transitions (colour, background, border, opacity) stay live. */
 
 /* Lenis smooth scroll base styles */
 html.lenis,
@@ -90,8 +101,8 @@ html.lenis body {
 
 .site-container {
   width: min(
-    calc(100% - (var(--page-padding-x) * 2)),
-    var(--content-max)
+    calc(100% - (var(--layout-margin-inline) * 2)),
+    var(--layout-content-max)
   );
   margin-inline: auto;
 }
@@ -105,13 +116,24 @@ html.lenis body {
   width: 100%;
   max-width: 1440px;
   margin-inline: auto;
-  height: var(--header-height);
+  height: var(--layout-header-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-inline: var(--page-padding-x);
-  transition: opacity 0.28s var(--ease-main), transform 0.28s var(--ease-main);
+  padding-inline: var(--layout-margin-inline);
+  /* Only the fade is unconditional: `opacity` is a non-motion transition and
+     stays live under reduced motion. The slide is spatial, so it is declared
+     in the no-preference query right below. */
+  transition: opacity 0.28s var(--motion-ease-standard);
   will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header {
+    transition:
+      opacity 0.28s var(--motion-ease-standard),
+      transform 0.28s var(--motion-ease-standard);
+  }
 }
 
 .site-header[data-scrolling="true"] {
@@ -121,22 +143,83 @@ html.lenis body {
   transition-duration: 0.16s;
 }
 
-.site-header .menu-btn {
-  background: var(--gray-950);
-  border-color: var(--gray-600);
-  color: var(--white);
+/* Case studies hold the navbar in place instead of sliding it away, and fill
+   it once the table of contents reaches it (see `tocReachedHeader`). The fill
+   fades in, so the logo and the button never straddle two surfaces while the
+   hero's last pixels pass underneath.
+
+   The band is a pseudo-element because the header itself is capped at the 1440
+   canvas: painting it on the header would leave transparent gutters on a wider
+   viewport while the logo and button stay on the content column. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: var(--color-neutral-00);
+  opacity: 0;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+  pointer-events: none;
 }
 
-.site-header .menu-btn:hover {
-  background: var(--gray-900);
-  border-color: var(--gray-600);
+.site-header[data-pinned="true"]::before {
   opacity: 1;
+}
+
+/* Figma navbar button: 20 radius, transparent fill on the dark heroes.
+   Three states are measured in the file:
+     Beranda hero     neutral-10 outline, neutral-00 label
+     case-study hero  neutral-04 outline, neutral-00 label
+     white surface    solid neutral-12 pill, neutral-00 label
+   The header flips `data-surface` from whatever is painted behind it, so the
+   button stays readable once a white panel scrolls under it. */
+.site-header .menu-btn {
+  background: transparent;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-primary);
+  transition:
+    background-color var(--motion-duration-fast) ease,
+    border-color var(--motion-duration-fast) ease,
+    color var(--motion-duration-fast) ease;
+}
+
+/* Both dark surfaces keep the inverted label; only the outline differs. */
+.site-header[data-surface="dark"] .menu-btn,
+.site-header[data-surface="dark-soft"] .menu-btn {
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-inverse);
+}
+
+/* Beranda's hero is deepest neutral-12, so its outline steps up to neutral-10. */
+.site-header[data-surface="dark"] .menu-btn {
+  border-color: var(--color-border-inverse);
+}
+
+/* A white surface gets a filled pill, like the creativegiants nav — an outline
+   alone leaves the button floating once the page turns light. */
+.site-header[data-surface="light"] .menu-btn {
+  border-color: var(--color-neutral-12);
+  background: var(--color-neutral-12);
+  color: var(--color-text-inverse);
+}
+
+.site-header[data-surface="dark"] .menu-btn:hover,
+.site-header[data-surface="dark-soft"] .menu-btn:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.site-header[data-surface="light"] .menu-btn:hover {
+  background: var(--color-neutral-11);
+  border-color: var(--color-neutral-11);
 }
 
 .logo-badge {
   display: inline-flex;
-  width: var(--logo-badge-w);
-  height: var(--logo-badge-h);
+  width: var(--logo-badge-width);
+  height: var(--logo-badge-height);
   text-decoration: none;
 }
 
@@ -150,16 +233,17 @@ html.lenis body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--menu-btn-w);
-  height: var(--menu-btn-h);
-  padding: 0;
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-pill);
+  min-width: var(--button-min-width);
+  height: var(--button-height);
+  padding: var(--button-padding-block) var(--button-padding-inline);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  border-radius: var(--button-radius);
   background: transparent;
-  color: var(--text);
-  font: var(--fw-medium) var(--fs-button) / 1 var(--font-sans);
+  color: var(--color-text-primary);
+  font: var(--button-font-weight) var(--button-font-size) /
+    var(--button-line-height) var(--font-family-sans);
   cursor: pointer;
-  transition: background-color var(--duration-fast) ease;
+  transition: background-color var(--motion-duration-fast) ease;
 }
 
 .menu-btn:hover {
@@ -171,8 +255,8 @@ html.lenis body {
 }
 
 .menu-btn--overlay {
-  border-color: var(--border);
-  color: var(--text);
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-primary);
 }
 
 .menu-btn__text {
@@ -211,12 +295,12 @@ html.lenis body {
 .menu-overlay__panel {
   position: absolute;
   inset: 0;
-  background: var(--gray-950);
+  background: var(--color-background-default);
   will-change: transform;
 }
 
 .menu-overlay__panel--mid {
-  background: var(--gray-900);
+  background: var(--color-background-subtle);
 }
 
 .menu-overlay__scroll {
@@ -236,12 +320,12 @@ html.lenis body {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-rows: var(--header-height) 1fr;
+  grid-template-rows: var(--layout-header-height) 1fr;
   width: 100%;
   max-width: 1440px;
   min-height: 100svh;
   margin-inline: auto;
-  padding: 0 var(--page-padding-x) var(--space-6);
+  padding: 0 var(--layout-margin-inline) var(--space-6);
 }
 
 .menu-overlay__sheet-clip {
@@ -271,7 +355,7 @@ html.lenis body {
   display: grid;
   grid-template-columns: 1fr 2fr 1fr;
   align-content: center;
-  gap: var(--gap-media-text);
+  gap: var(--space-inline-lg);
   padding-block: var(--space-6);
 }
 
@@ -294,15 +378,24 @@ html.lenis body {
 .menu-link {
   display: inline-block;
   padding: 0.12em 0 0.2em;
-  color: var(--white);
-  font-family: var(--font-sans);
-  font-size: var(--fs-menu);
-  font-weight: var(--fw-medium);
-  line-height: var(--lh-menu);
-  letter-spacing: var(--tracking-display);
+  color: var(--color-text-inverse);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-menu);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-menu);
+  letter-spacing: var(--letter-spacing-tight);
   text-decoration: none;
-  transition: opacity var(--duration-base) var(--ease-main),
-    transform 0.55s var(--ease-main);
+  /* The menu-link lift is spatial (see the no-preference rule below); the fade
+     stays live under reduced motion. */
+  transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-link {
+    transition:
+      opacity var(--motion-duration-base) var(--motion-ease-standard),
+      transform 0.55s var(--motion-ease-standard);
+  }
 }
 
 .menu-link__text {
@@ -323,7 +416,7 @@ html.lenis body {
   display: grid;
   grid-template-columns: 1fr 2fr 1fr;
   align-items: end;
-  gap: var(--gap-media-text);
+  gap: var(--space-inline-lg);
   padding-bottom: var(--space-2);
 }
 
@@ -332,9 +425,9 @@ html.lenis body {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  color: var(--text-secondary);
-  font-size: var(--fs-body-sm);
-  line-height: var(--lh-body-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 
 .menu-overlay__copyright,
@@ -343,7 +436,7 @@ html.lenis body {
 }
 
 .menu-overlay__location {
-  color: var(--text-faint);
+  color: var(--color-text-tertiary);
 }
 
 .menu-overlay__social {
@@ -355,9 +448,9 @@ html.lenis body {
 .menu-overlay__social a,
 .menu-overlay__email {
   align-self: flex-start;
-  color: var(--white);
+  color: var(--color-text-inverse);
   text-decoration: none;
-  transition: opacity var(--duration-fast) ease;
+  transition: opacity var(--motion-duration-fast) ease;
 }
 
 .menu-overlay__social a:hover {
@@ -381,9 +474,9 @@ html.lenis body {
   align-items: flex-end;
   gap: var(--space-3);
   width: 100%;
-  color: var(--white);
-  font-size: var(--fs-body-sm);
-  line-height: var(--lh-body-sm);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
   text-decoration: none;
 }
 
@@ -391,16 +484,15 @@ html.lenis body {
   position: relative;
   display: block;
   width: 140px;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 203 / 253;
   overflow: hidden;
-  background: var(--bg-placeholder);
   clip-path: inset(0% 0% 100% 0%);
 }
 
 .menu-overlay__portrait-media img {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
-  transition: opacity var(--duration-fast) ease;
+  transition: opacity var(--motion-duration-fast) ease;
 }
 
 .menu-overlay__portrait-caption {
@@ -449,7 +541,7 @@ html.lenis body {
 
 @media (max-height: 800px) and (min-width: 768px) {
   .menu-overlay__portrait-caption {
-    font-size: var(--fs-label);
+    font-size: var(--font-size-label);
   }
 }
 
@@ -474,24 +566,50 @@ html.lenis body {
 
 /* ------------------------------------------------------------------ hero -- */
 
-/* Pinned hero: the hero holds still while the collage leaves and the light
-   transition plays; the About panel then takes over. */
+/* A tall runway whose stage is pinned for the first screenful — the same
+   mechanism as the reference, where the hero panel is a sticky 100svh child of
+   a 140svh section. The copy holds still while the plates roll up past it, and
+   only once they have all left does the surface change colour. The runway is
+   only as long as the pin needs, so the stage unpins straight into About. */
 .hero {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 1;
-  overflow: hidden;
-  min-height: 100svh;
-  margin-bottom: 40vh;
-  background: var(--bg);
+  height: 180svh;
+  background: var(--color-neutral-12);
 }
 
-/* Soft gradient sheen that settles over the section while its background
-   colour transitions (creativegiants' .hero_background-blur idea). */
+/* The pinned surface. `overflow: hidden` clips the plates as they roll out. It
+   lives here and not on `.hero`: an ancestor with a non-visible overflow
+   becomes the scroll container, and this element would stop sticking. No fill
+   of its own — the colour transition is painted by `.hero` behind it, which is
+   also what the navbar probes to pick its own colour. */
+.hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* No motion means no exit to scrub through, so the runway has nothing to
+   reserve: the hero is simply one screen tall and About follows at once.
+   Without this the reader would scroll through a viewport of nothing. */
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: 100svh;
+  }
+
+  .hero-stage {
+    position: relative;
+  }
+}
+
+/* Soft sheen that settles over the stage with the colour change (the
+   reference's .hero_background-blur idea). It sits under the copy, so it can
+   never wash the headline out. */
 .hero-fade {
   position: absolute;
   inset: 0;
-  z-index: 20;
+  z-index: 2;
   background: linear-gradient(
     to bottom,
     rgb(255 255 255 / 0) 0%,
@@ -502,57 +620,119 @@ html.lenis body {
   will-change: opacity;
 }
 
+/* Base canvas for phones and tablets: a grid whose areas are declared in the
+   responsive blocks below. Desktop replaces this with the Figma collage — see the
+   final `.hero-canvas` block at min-width 1024.
+
+   Every plate size is a Figma frame width times one shared unit `--hero-u`, so the
+   size hierarchy of the file (04 and 05 largest, 03 smallest) holds at every
+   viewport instead of being re-invented per breakpoint.
+
+   The unit is the smallest of two caps. **Width:** `185` is the widest plate, so
+   it may fill 94% of one cell and the rest follow suit. **Height:** in the three-
+   column grid the plates stack down the page, and the tallest column runs the
+   height of 01 (144) + 04 (269) + note (139) = 552 Figma px, around a copy band
+   that needs 228 plus 128 of padding and 64 of gaps. Capping the unit by what is
+   left over is what stops 04 from overgrowing its rows and colliding with the
+   note at 1023px — and it keeps the plates the same size either side of the 1024
+   boundary, where desktop applies the same height budget. */
 .hero-canvas {
   position: relative;
-  width: 100%;
+  display: grid;
+  --hero-gap: 16px;
+  --hero-u: min(
+    1,
+    calc(
+      (100vw - 2 * var(--layout-margin-inline) - 2 * var(--hero-gap)) / 3 * 0.94 /
+        185px
+    ),
+    calc((100svh - 420px) / 552px)
+  );
+  height: 100%;
   max-width: 1440px;
   margin-inline: auto;
-  height: 100svh;
-  min-height: 640px;
+  padding-inline: var(--layout-margin-inline);
+  padding-block: calc(var(--layout-header-height) + 24px);
 }
 
+/* Figma Frame 172: eyebrow 16/24 Anton, 24 gap, headline H2 36/54 Regular,
+   24 gap, 192×48 button. A grid item in the reserved "t" band, so it is
+   centred by the layout itself and cannot collide with a plate. */
 .hero-text {
-  position: absolute;
-  inset-inline: 0;
-  top: 36.18%;
+  grid-area: t;
+  align-self: center;
+  justify-self: center;
   z-index: 3;
-  padding-inline: var(--page-padding-x);
+  width: min(582px, 100%);
   text-align: center;
 }
 
 .hero-eyebrow {
   margin: 0;
-  color: var(--text);
-  /* the mockup's display face is more condensed than Anton */
-  transform: scaleX(0.8);
+  color: var(--color-text-primary);
+  transition: color var(--motion-duration-base) var(--motion-ease-standard);
 }
 
 .hero-headline {
-  margin: 11px 0 0;
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: var(--fs-display);
-  font-weight: var(--fw-medium);
-  line-height: var(--lh-display);
-  letter-spacing: var(--tracking-display);
+  margin: var(--space-stack-snug) 0 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-heading-2);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-heading-2);
+  letter-spacing: var(--letter-spacing-normal);
+  transition: color var(--motion-duration-base) var(--motion-ease-standard);
 }
 
-/* Scattered collage layer (above the headline so the photos can drift over it). */
+/* Figma hero button: 192×48, Neutral01 fill, no outline, radius 20 — a plain
+   white pill on the dark surface, like the reference nav button. Inverted
+   against the dark hero, unlike the outline buttons elsewhere, so the two
+   primitives are used directly — the semantic tokens flip under .theme-dark. */
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--button-height);
+  margin-top: var(--space-stack-snug);
+  padding: var(--button-padding-block) var(--button-padding-inline);
+  border: 0;
+  border-radius: var(--button-radius);
+  background: var(--color-neutral-01);
+  color: var(--color-neutral-11);
+  font: var(--button-font-weight) var(--button-font-size) /
+    var(--button-line-height) var(--font-family-sans);
+  text-decoration: none;
+  transition: opacity var(--motion-duration-fast) ease;
+}
+
+.hero-cta:hover {
+  opacity: 0.82;
+}
+
+/* The collage dissolves into the canvas grid so each plate is a grid item. */
 .hero-collage {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
+  display: contents;
 }
 
 .hero-photo {
+  position: relative;
+}
+
+/* Numbered plate: 12/18 index, 4 gap, image. Figma frames 173–177. The index
+   lives inside the plate, so it travels with the image in every animation. */
+.hero-photo__index {
   position: absolute;
+  inset: 0 0 auto 0;
+  color: var(--color-neutral-07);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-regular);
 }
 
 .hero-photo__media {
+  position: absolute;
+  inset: 22px 0 0 0;
   display: block;
-  width: 100%;
-  height: 100%;
 }
 
 .hero-photo img {
@@ -562,48 +742,69 @@ html.lenis body {
   display: block;
 }
 
+/* Plate placement — base for phones and tablets, where the canvas is a grid and
+   the areas are declared in the responsive blocks below. Desktop replaces this
+   wholesale with the Figma collage; see the ≥1024px block. */
 .hero-photo--a {
-  left: 15.417%;
-  top: 14.726%;
-  width: 12.778%;
-  aspect-ratio: 728 / 472;
-}
-
-.hero-photo--b {
-  left: 71.806%;
-  top: 22.546%;
-  width: 5.556%;
-  aspect-ratio: 320 / 372;
+  grid-area: a;
+  width: calc(183px * var(--hero-u));
+  aspect-ratio: 183 / 144;
 }
 
 .hero-photo--c {
-  left: 22.639%;
-  top: 49.251%;
-  width: 5.556%;
-  aspect-ratio: 320 / 372;
+  grid-area: c;
+  width: calc(80px * var(--hero-u));
+  aspect-ratio: 80 / 115;
+}
+
+.hero-photo--b {
+  grid-area: b;
+  width: calc(146px * var(--hero-u));
+  aspect-ratio: 146 / 168;
 }
 
 .hero-photo--d {
-  left: 57.847%;
-  top: 56.905%;
-  width: 12.569%;
-  aspect-ratio: 728 / 988;
+  grid-area: d;
+  width: calc(185px * var(--hero-u));
+  aspect-ratio: 185 / 269;
+}
+
+.hero-photo--e {
+  grid-area: e;
+  width: calc(185px * var(--hero-u));
+  aspect-ratio: 185 / 145;
+}
+
+/* The handmade note — no index label, so its media has no 22px index gap. */
+.hero-photo--note {
+  grid-area: n;
+  width: calc(139px * var(--hero-u));
+  aspect-ratio: 1;
+}
+
+.hero-photo--note .hero-photo__media {
+  inset: 0;
 }
 
 /* --------------------------------------------------------------- buttons -- */
 
+/* Figma Button (More About Me / View selected works): 48 tall, radius 20,
+   padding 12/16, transparent fill with a 1px Neutral04 outline. */
 .btn-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 48px;
-  padding-inline: 20px;
-  border: var(--border-width) solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  color: var(--text);
-  font: var(--fw-medium) var(--fs-button) / 1 var(--font-sans);
+  height: var(--button-height);
+  padding: var(--button-padding-block) var(--button-padding-inline);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  border-radius: var(--button-radius);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--button-font-weight) var(--button-font-size) /
+    var(--button-line-height) var(--font-family-sans);
   text-decoration: none;
-  transition: background-color 160ms ease;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) ease;
 }
 
 .btn-pill:hover {
@@ -615,56 +816,59 @@ html.lenis body {
 .about {
   position: relative;
   z-index: 1;
-  background: var(--bg);
+  background: var(--color-background-default);
 }
 
+/* Figma About frame 422:807 — 1015 wide (x235), photo 203 at x0,
+   text 508 at x507. */
 .about-grid {
   display: grid;
-  grid-template-columns: 624fr 576fr;
-  padding-block: 141px 139px;
+  grid-template-columns: 203fr 508fr;
+  gap: 304px;
+  width: 1015px;
+  max-width: calc(100% - (var(--layout-margin-inline) * 2));
+  margin-inline: auto;
+  padding-block: 140px;
 }
 
-.about-photo-col {
-  padding-left: 18.43%;
-}
-
+/* Figma Foto Profile: 203×253 plate including its hand-drawn border. */
 .about-portrait {
   position: relative;
-  width: 180px;
-  height: 220px;
-  background: var(--bg-placeholder);
+  width: 203px;
+  aspect-ratio: 203 / 253;
   overflow: hidden;
 }
 
 .about-portrait img {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 
 .about-cta {
-  margin-top: 80px;
+  margin-top: 47px;
 }
 
 .about-text {
-  max-width: 490px;
+  max-width: 508px;
   padding-top: 5px;
 }
 
+/* Figma Frame 31: lead H3 32/48 SemiBold, 32 gap, body Body 1 20/32 Regular. */
 .about-lead {
   margin: 0;
-  color: var(--text);
-  font-size: var(--fs-title-lg);
-  line-height: var(--lh-title-lg);
-  font-weight: var(--fw-medium);
-  letter-spacing: var(--tracking-title);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-heading-3);
+  line-height: var(--line-height-heading-3);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-normal);
 }
 
 .about-body {
-  margin: 54px 0 0;
-  max-width: 460px;
-  color: var(--text-secondary);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  margin: var(--space-stack-default) 0 0;
+  max-width: 508px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-large);
+  line-height: var(--line-height-body-large);
 }
 
 /* ----------------------------------------------------------------- works -- */
@@ -672,35 +876,39 @@ html.lenis body {
 .works {
   position: relative;
   z-index: 1;
-  background: var(--bg);
-  padding-block: 158px 159px;
+  background: var(--color-background-default);
+  /* Figma Beranda Section: headline sits 124 below the band top and the last
+     row leaves 124 above the footer. */
+  padding-block: 124px;
 }
 
+/* Figma: section headline H2 36/54 Bold, 124 above the first row. */
 .works-title {
-  margin: 0 0 124px;
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: var(--fs-display);
-  font-weight: var(--fw-medium);
-  line-height: var(--lh-display);
-  letter-spacing: var(--tracking-display);
+  margin: 0 0 var(--space-block-section);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-heading-2);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading-2);
+  letter-spacing: var(--letter-spacing-normal);
 }
 
 .work-row {
+  position: relative;
   display: grid;
   grid-template-columns: 692fr 463fr;
-  gap: var(--gap-media-text);
+  gap: var(--space-inline-lg);
   align-items: start;
 }
 
 .work-row + .work-row {
-  margin-top: var(--gap-row);
+  margin-top: var(--space-block-section);
 }
 
 .work-media {
   position: relative;
   aspect-ratio: 692 / 448;
-  background: var(--bg-soft);
+  background: var(--color-background-subtle);
   overflow: hidden;
 }
 
@@ -741,18 +949,50 @@ html.lenis body {
   height: auto;
 }
 
+/* Figma work row: label Label 12/18 Medium uppercase, title H3 32/48
+   SemiBold, stat block 72 below, chip H3 number with 8/8 padding. */
 .work-label {
   margin: 0;
-  color: var(--text-faint);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
 }
 
 .work-title {
-  margin: 19px 0 0;
-  color: var(--text);
-  font-size: var(--fs-title-lg);
-  line-height: var(--lh-title-lg);
-  font-weight: var(--fw-medium);
-  letter-spacing: var(--tracking-title);
+  margin: var(--space-stack-label) 0 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-heading-3);
+  line-height: var(--line-height-heading-3);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+/* Figma BKKBN row: 24×24 lock at y 212, no stat block. */
+.work-lock {
+  display: block;
+  margin-top: var(--space-gap-block);
+  color: var(--color-text-secondary);
+}
+
+/* A locked row has no link to click, so the hint rides on the row itself.
+   Figma `tooltip-bkkbn`: the same pill as `tooltip-role`, one line only. It is
+   fixed so it tracks the pointer, offset to clear the cursor. */
+.work-row--locked {
+  cursor: default;
+}
+
+.work-hint-tooltip {
+  position: fixed;
+  z-index: 60;
+  padding: 12px 16px;
+  border-radius: var(--radius-tooltip);
+  background: var(--color-neutral-02);
+  color: var(--color-neutral-10);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-normal);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .work-title a {
@@ -760,32 +1000,44 @@ html.lenis body {
   text-decoration: none;
 }
 
-.work-title a:hover {
+/* One link per row covers the whole card without nesting focusable elements:
+   the anchor's ::after is stretched over the article. Media stays decorative. */
+.work-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.work-title a:hover,
+.work-row:hover .work-title a {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .work-stat {
-  margin-top: var(--space-8);
+  margin-top: var(--space-gap-block);
 }
 
 .work-chip {
   display: inline-block;
-  padding: 6px 10px;
-  background: var(--bg-soft);
-  color: var(--text);
-  font-size: var(--fs-title-lg);
-  line-height: var(--lh-title-lg);
-  font-weight: var(--fw-medium);
-  letter-spacing: var(--tracking-title);
+  padding: var(--chip-padding-block) var(--chip-padding-inline);
+  background: var(--chip-background);
+  border-radius: var(--chip-radius);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-heading-3);
+  line-height: var(--line-height-heading-3);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-normal);
 }
 
 .work-caption {
-  margin: 16px 0 0;
+  margin: var(--space-stack-caption) 0 0;
   max-width: 190px;
-  color: var(--text-secondary);
-  font-size: var(--fs-body-sm);
-  line-height: var(--lh-body-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-semibold);
 }
 
 /* ---------------------------------------------------------------- footer -- */
@@ -798,8 +1050,8 @@ html.lenis body {
   top: 0;
   bottom: 0;
   z-index: 0;
-  background: var(--bg-soft);
-  color: var(--text);
+  background: var(--color-background-subtle);
+  color: var(--color-text-primary);
 }
 
 .footer-grid {
@@ -808,18 +1060,21 @@ html.lenis body {
   padding-block: 131px 157px;
 }
 
+/* Figma footer: column headings 62 above content; detail column Body 1 20/32;
+   nav links H1 44/66 Bold; social links Title 24/36 SemiBold. */
 .footer-heading {
   margin: 0;
-  color: var(--text-faint);
+  color: var(--color-text-tertiary);
 }
 
-.footer-heading.t-label {
-  font-size: 15px;
-  line-height: 1.23;
+.footer-heading.text-label {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-regular);
 }
 
 .footer-nav {
-  margin: 93px 0 0;
+  margin: var(--space-stack-column) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -829,10 +1084,10 @@ html.lenis body {
 }
 
 .footer-nav a {
-  color: var(--text);
-  font-size: 44px;
-  line-height: 1.3;
-  font-weight: var(--fw-semibold);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-heading-1);
+  line-height: var(--line-height-heading-1);
+  font-weight: var(--font-weight-bold);
   text-decoration: none;
 }
 
@@ -842,23 +1097,25 @@ html.lenis body {
 }
 
 .footer-nav__num {
-  font-weight: var(--fw-regular);
+  font-weight: var(--font-weight-regular);
 }
 
 .footer-lead {
-  margin: 63px 0 0;
+  margin: var(--space-stack-column) 0 0;
   max-width: 312px;
-  color: var(--text);
-  font-size: 20px;
-  line-height: 32px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body-large);
+  line-height: var(--line-height-body-large);
+  font-weight: var(--font-weight-medium);
 }
 
 .footer-email {
   display: inline-block;
-  margin-top: 24px;
-  color: var(--text);
-  font-size: 20px;
-  line-height: 32px;
+  margin-top: var(--space-stack-snug);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body-large);
+  line-height: var(--line-height-body-large);
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-underline-offset: 5px;
 }
@@ -868,14 +1125,15 @@ html.lenis body {
 }
 
 .footer-location {
-  margin: 24px 0 0;
-  color: var(--text-faint);
-  font-size: 20px;
-  line-height: 32px;
+  margin: var(--space-stack-snug) 0 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-body-large);
+  line-height: var(--line-height-body-large);
+  font-weight: var(--font-weight-medium);
 }
 
 .footer-social {
-  margin: 77px 0 0;
+  margin: var(--space-stack-column) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -886,10 +1144,11 @@ html.lenis body {
 
 .footer-social a {
   display: inline-flex;
-  gap: 8px;
-  color: var(--text);
-  font-size: 24px;
-  line-height: 1.5;
+  gap: var(--space-2);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: var(--font-weight-semibold);
   text-decoration: none;
 }
 
@@ -905,89 +1164,143 @@ html.lenis body {
 }
 
 .stub-text {
-  padding: 176px var(--page-padding-x) 142px;
+  padding: 176px var(--layout-margin-inline) 142px;
   text-align: center;
 }
 
-.stub-text .t-eyebrow {
+.stub-text .text-eyebrow {
   margin: 0;
-  color: var(--text);
+  color: var(--color-text-primary);
 }
 
 .stub-text h1 {
   margin: 16px 0 0;
-  color: var(--text);
+  color: var(--color-text-primary);
 }
 
 .stub-note {
   margin: 24px auto 0;
   max-width: 460px;
-  color: var(--text-secondary);
-  font-size: var(--fs-body-sm);
-  line-height: var(--lh-body-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 
 /* -------------------------------------------------------------- responsive -- */
 
-@media (max-width: 1099px) {
-  /* keep the lower photos clear of the fixed-size headline on smaller canvases */
+@media (max-width: 1023px) {
+  /* Below 1024 four columns are too tight, so the canvas becomes three rows of
+     plates with the copy in an auto-height band between them. The copy band
+     grows to whatever the headline needs, so the plates can never be pushed
+     into it; each plate then takes its own cell at its own height. */
+  .hero-canvas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: 1fr auto 1fr 1fr 1fr;
+    grid-template-areas:
+      "a . c"
+      "t t t"
+      "b . d"
+      "b e d"
+      ". e n";
+    --hero-gap: 16px;
+    column-gap: var(--hero-gap);
+    padding-block: calc(var(--layout-header-height) + 16px) 32px;
+  }
+
+  .hero-photo--a {
+    justify-self: start;
+    align-self: end;
+    margin-block: 0;
+  }
+
   .hero-photo--c {
-    top: 57%;
+    justify-self: end;
+    align-self: start;
+    margin-block: 0;
+  }
+
+  .hero-photo--b {
+    justify-self: start;
+    align-self: center;
+    margin-block: 0;
   }
 
   .hero-photo--d {
-    top: 60%;
+    justify-self: end;
+    align-self: start;
+    margin-block: 0;
+  }
+
+  .hero-photo--e {
+    justify-self: center;
+    align-self: center;
+    margin-block: 0;
+  }
+
+  .hero-photo--note {
+    justify-self: end;
+    align-self: end;
+    margin-block: 0;
   }
 }
 
 @media (max-width: 767px) {
-  .hero {
-    margin-bottom: 45vh;
-  }
-
+  /* Phones: same scatter, tighter columns. The copy keeps the auto band in the
+     middle and every plate keeps its own cell, alternating sides above and
+     below — never a single stacked column. */
   .hero-canvas {
-    aspect-ratio: auto;
-    min-height: 100svh;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --hero-gap: 12px;
+    column-gap: var(--hero-gap);
+    padding-block: var(--layout-header-height) 24px;
   }
 
   .hero-text {
-    position: absolute;
-    top: 33%;
-    padding-top: 0;
+    width: 100%;
+    padding-block: 8px;
   }
 
-  /* Keep the collage scattered on phones instead of stacking it below. */
   .hero-photo--a {
-    left: 6%;
-    top: 12%;
-    width: 34%;
-  }
-
-  .hero-photo--b {
-    left: 78%;
-    top: 20%;
-    width: 16%;
+    justify-self: start;
+    align-self: end;
+    margin-block: 0;
   }
 
   .hero-photo--c {
-    left: 7%;
-    top: 62%;
-    width: 16%;
+    justify-self: end;
+    align-self: start;
+    margin-block: 0;
+  }
+
+  .hero-photo--b {
+    justify-self: start;
+    align-self: center;
+    margin-block: 0;
   }
 
   .hero-photo--d {
-    left: 60%;
-    top: 55%;
-    width: 32%;
+    justify-self: end;
+    align-self: start;
+    margin-block: 0;
+  }
+
+  .hero-photo--e {
+    justify-self: center;
+    align-self: center;
+    margin-block: 0;
+  }
+
+  .hero-photo--note {
+    justify-self: end;
+    align-self: end;
+    margin-block: 0;
   }
 
   .about-grid {
     grid-template-columns: 1fr;
+    gap: 48px;
+    width: auto;
     padding-block: 96px;
-  }
-
-  .about-photo-col {
-    padding-left: 0;
   }
 
   .about-cta {
@@ -996,7 +1309,6 @@ html.lenis body {
 
   .about-text {
     max-width: none;
-    margin-top: 48px;
     padding-top: 0;
   }
 
@@ -1108,5 +1420,150 @@ html.lenis body {
 
   .menu-overlay__portrait-caption {
     text-align: left;
+  }
+}
+
+/* Desktop collage: an exact transcription of Figma "Beranda" node 208:60.
+
+   In the file the hero is a 1440 canvas with a 120 margin and a 582×228 copy
+   block at x428/y401; the six plates hang off that block at fixed gaps — 01 and
+   03 above it (89px and 35px clear), 02 beside it (162px to the left), 05 and 04
+   below (104px and 122px), the note last (306px). Those gaps are what the rules
+   below reproduce, measured from the copy's own edges rather than from the
+   canvas, so the collage reads the same however it is sized.
+
+   `--hero-k` scales every plate and every gap by the same factor, so the file's
+   hierarchy survives at any size. Gaps never scale below zero, so a plate can
+   never reach the copy, and at 1:1 (tall displays) the numbers are the Figma
+   values verbatim.
+
+   What is centred is the **collage block**, not the copy. The block runs from
+   the top of 01 to the bottom of the note; in the file it clears 168px above 01
+   and 129px below the note — near-centred, with the copy itself at 42.8% of the
+   frame, above the middle. Centring the copy (the earlier behaviour) forced the
+   whole collage to shrink far more than the screen required: 72% of Figma at
+   1440×900.
+
+   The block is centred in the band **below the navbar**, not the whole viewport:
+   from the header's bottom edge to the viewport bottom, inset 8px at each end.
+   Centring in the full viewport (an earlier version of this rule) pushed 01 to
+   y=8 on a short window — 72px behind the 80px navbar. The file clamps 01 at
+   y=168, i.e. 88px clear of the bar, and the band does the same proportionally.
+
+   The block's height at k = 1 is 233 (01 above the copy) + 228 (the copy, which
+   never scales) + 445 (the note below it) = 906px, so what is left for the scaled
+   part is `100svh − header − 16 − 228`, and `k` is that divided by 678. The
+   symmetric 8px insets cancel out of the band's centre, and the block's centre is
+   106px·k below the copy's, so the copy lands at `bandCentre − 106px·k`. At k = 1
+   that is ~20px below the file's own copy y, and the block never clips. */
+@media (min-width: 1024px) {
+  .hero-canvas {
+    --hero-k: min(
+      1,
+      calc((100svh - var(--layout-header-height) - 16px - 228px) / 678px),
+      calc((50vw - var(--layout-margin-inline) - 291px) / 310px)
+    );
+    --hero-copy-y: calc(
+      (100svh + var(--layout-header-height)) / 2 - 106px * var(--hero-k)
+    );
+    display: block;
+  }
+
+  .hero-text {
+    position: absolute;
+    top: var(--hero-copy-y);
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(582px, 100%);
+  }
+
+  .hero-photo {
+    position: absolute;
+  }
+
+  /* 01 — above the copy, clear of it by 89px at 1:1. */
+  .hero-photo--a {
+    left: calc(50% - 294px * var(--hero-k));
+    top: calc(var(--hero-copy-y) - 114px - 233px * var(--hero-k));
+    width: calc(183px * var(--hero-k));
+    margin: 0;
+  }
+
+  /* 03 — above, tucked against the copy's right edge. */
+  .hero-photo--c {
+    left: calc(50% + 316px * var(--hero-k));
+    top: calc(var(--hero-copy-y) - 114px - 150px * var(--hero-k));
+    width: calc(80px * var(--hero-k));
+    margin: 0;
+  }
+
+  /* 02 — beside the copy, 99px below its top edge at 1:1. */
+  .hero-photo--b {
+    left: calc(50% - 291px - 308px * var(--hero-k));
+    top: calc(var(--hero-copy-y) - 114px + 99px * var(--hero-k));
+    width: calc(146px * var(--hero-k));
+    margin: 0;
+  }
+
+  /* 05 — below the copy, its left edge just inside the copy's left. It is the
+     only plate that rises through the pinned copy band, so it alone is lifted
+     above the copy (z 3) to pass in front of the headline and CTA as it rolls
+     away; the other plates never cross that band. */
+  .hero-photo--e {
+    left: calc(50% + 11px * var(--hero-k));
+    top: calc(var(--hero-copy-y) + 114px + 104px * var(--hero-k));
+    width: calc(185px * var(--hero-k));
+    margin: 0;
+    z-index: 4;
+  }
+
+  /* 04 — below, against the right margin. */
+  .hero-photo--d {
+    left: calc(50% + 291px + 125px * var(--hero-k));
+    top: calc(var(--hero-copy-y) + 114px + 122px * var(--hero-k));
+    width: calc(185px * var(--hero-k));
+    margin: 0;
+  }
+
+  /* The note — last, at the bottom of the left column. */
+  .hero-photo--note {
+    left: calc(50% - 396px * var(--hero-k));
+    top: calc(var(--hero-copy-y) + 114px + 306px * var(--hero-k));
+    width: calc(139px * var(--hero-k));
+    margin: 0;
+  }
+}
+
+/* Very short phones (320×568 and similar): a pinned stage cannot fit six plates
+   and a five-line headline in one screen, so — exactly as the reference does on
+   a phone — the hero simply flows. Nothing is clipped and nothing overlaps. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .hero {
+    height: auto;
+  }
+
+  .hero-stage {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .hero-canvas {
+    height: auto;
+    row-gap: 24px;
+    /* The hero flows here instead of pinning, so there is no one-screen budget:
+       drop the height cap and let the width cap alone size the plates. */
+    --hero-u: min(
+      1,
+      calc(
+        (100vw - 2 * var(--layout-margin-inline) - 2 * var(--hero-gap)) / 3 *
+          0.94 / 185px
+      )
+    );
+  }
+
+  .hero-headline {
+    font-size: var(--font-size-heading-3);
+    line-height: var(--line-height-heading-3);
   }
 }

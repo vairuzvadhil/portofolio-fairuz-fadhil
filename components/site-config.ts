@@ -19,8 +19,8 @@ const primaryNav: NavItem[] = [
 ];
 
 const social: SocialLink[] = [
-  { label: "Threads", href: "https://www.threads.com/" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/" },
+  { label: "Threads", href: "https://www.threads.com/@frzfdhl" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/fairuzfadhil" },
 ];
 
 export const site = {

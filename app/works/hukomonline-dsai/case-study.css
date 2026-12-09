@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Case study — Hukumonline DSAI.
+   Geometry read from Figma "Study Case - DSAI" (674:857).
+   The layout track matches the Cazbox frame: TOC at 126 (177 wide), content
+   at 323 (997 wide), prose 793 at inset 102, section rhythm 352.
+
+   This sheet holds ONLY overrides for this route: every rule is scoped with
+   `.case-study--hukomonline-dsai` or a `#<section-id>`, so it wins on
+   specificity rather than on chunk insertion order. Block styles for the
+   renderer live in app/works/case-study.css.
+   ========================================================================== */
+
+@import "../case-study.css";
+
+/* Figma sets the paragraphs 32px below their heading, not the 40px the
+   Cazbox frame uses. */
+.case-study.case-study--hukomonline-dsai {
+  --cs-body-gap: 32px;
+  /* Figma Frame 27: the stat block is only 163 wide, so "across reusable
+     components." wraps to two lines and the column ends at y1419. */
+  --cs-stat-width: 163px;
+}
+
+/* Figma opens the body 161px below the intro block — the stat sits at 1295
+   with its caption ending at 1419, and the first section label is at 1580.
+   Every later section keeps the shared 352px rhythm. */
+#project-origin {
+  margin-top: 161px;
+}
+
+/* Figma Frame 193: the audit closes 152px before the next paragraph, and
+   Frame 149 does the same before the two DESIGN.md stills. */
+#data-sanitation .cs-shot-wrap + .cs-body + .cs-body {
+  margin-top: 152px;
+}
+
+#context-documentation .cs-stills {
+  margin-top: 152px;
+}
+
+/* Figma Frame 193 sets the first paragraph of that pair (the token-grouping
+   conclusion) SemiBold in neutral-11, while the audit findings that follow stay
+   Regular secondary — the pair reads as one statement plus its detail. Scoped
+   past .cs-subheading so DSAI's subheads keep their own colour. */
+.case-study--hukomonline-dsai #data-sanitation > .cs-body--strong:not(.cs-subheading) {
+  color: var(--color-text-strong);
+}
+
+/* Frame 149 sets its heading at body size rather than section-title size. */
+#context-documentation .cs-heading--lead {
+  font-size: 20px;
+  line-height: 32px;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ----------------------------------------------------------------- hero -- */
+
+/* Figma Hero: 1440x653. The illustration is 624x337 centred on the canvas
+   (x 408, y 212) — the artwork is transparent, so it floats on the gradient
+   rather than sitting in a framed panel. The shared frame is a 203px-offset
+   grid for the framed heroes; here the artwork is the whole hero, so the
+   frame collapses to a block and the artwork centres itself at any width. */
+.case-study--hukomonline-dsai .cs-hero__frame {
+  display: block;
+}
+
+.case-study--hukomonline-dsai .cs-hero {
+  padding-top: 212px;
+  padding-bottom: 104px;
+}
+
+.case-study--hukomonline-dsai .cs-hero__media--dsai {
+  width: 624px;
+  max-width: 100%;
+  aspect-ratio: 624 / 337;
+  margin-inline: auto;
+  background: transparent;
+  /* The shared media box clips for the framed heroes. Here the media sits
+     104px above the hero's bottom edge (the hero keeps its padding), so
+     clipping at this box would cut the rising collage mid-gradient. Let the
+     hero's own `overflow: hidden` be the clip boundary, so the stills rise
+     from the real bottom edge of the hero at every width. */
+  overflow: visible;
+}
+
+.case-study--hukomonline-dsai .cs-hero__media--dsai::after {
+  display: none;
+}
+
+.case-study--hukomonline-dsai .cs-hero__media--dsai img {
+  object-fit: contain;
+}
+
+/* ----------------------------------------------------------- responsive -- */
+
+@media (max-width: 1099px) {
+  #project-origin {
+    margin-top: var(--cs-section-rhythm);
+  }
+}
+
+@media (max-width: 767px) {
+  /* The hero carries its own mobile padding so the collage clears the navbar
+     and leaves room under the field/dropdown (the animation origin). */
+  .case-study--hukomonline-dsai .cs-hero {
+    padding: 104px 0 32px;
+  }
+
+  /* The fixed panel heights are Figma geometry for the 1440 canvas; at this
+     width they would force the page wider than the viewport, so the panel
+     falls back to the ratio its own media ships with. */
+  .case-study--hukomonline-dsai .cs-hero__media--dsai {
+    width: 100%;
+  }
+
+  /* These two paragraphs are one narrative on a phone, so they never reach the
+     152px desktop break. They still need a clear beat between the statement and
+     its findings: 88px is a firm pause that still sits well under the desktop
+     gap, enough air without splitting them into separate blocks. */
+  #data-sanitation .cs-shot-wrap + .cs-body + .cs-body {
+    margin-top: 88px;
+  }
+
+  #project-origin {
+    margin-top: var(--cs-section-rhythm);
+  }
+
+  /* Two 481px-wide stills cannot sit side by side here; the section-level
+     152px gap also has to follow the phone rhythm. */
+  #context-documentation .cs-stills {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 56px;
+  }
+}

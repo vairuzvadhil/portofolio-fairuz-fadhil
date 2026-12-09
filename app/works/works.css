@@ -7,9 +7,11 @@
 .works-page {
   position: relative;
   z-index: 1;
-  background: var(--bg);
-  /* title line box starts at y 165, last media ends 156 before the footer */
-  padding-block: 165px 156px;
+  background: var(--color-background-default);
+  /* Figma Works (422:856): content frame runs 164 → 1736, footer starts at
+     1860, so the title sits 164 below the header and 124 stays clear above
+     the footer. */
+  padding-block: 164px 124px;
 }
 
 .works-page__title {
@@ -17,7 +19,15 @@
 }
 
 .works-page__list {
-  margin-top: 155px;
+  margin-top: var(--space-gap-section);
+}
+
+.works-page__empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-regular);
 }
 
 @media (min-width: 768px) {
@@ -26,11 +36,18 @@
     grid-template-columns: 590fr 565fr;
   }
 
-  /* dashboard sits slightly higher/larger than on the home page */
+  /* Figma Works: dashboard 429×306 at 80,76 inside the 590×382 thumbnail */
   .works-page .media-dashboard {
-    left: 14.66%;
-    top: 21.34%;
-    width: 71.44%;
+    left: 13.58%;
+    top: 19.9%;
+    width: 72.83%;
+  }
+
+  /* Figma Works: phone 243×308 at 174,74 inside the 590×382 thumbnail */
+  .works-page .media-phone {
+    left: 29.49%;
+    top: 19.37%;
+    width: 41.19%;
   }
 }
 

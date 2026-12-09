@@ -208,8 +208,11 @@ export function SiteMenu({ open, onClose, triggerRef }: SiteMenuProps) {
         paused: true,
         defaults: { ease: mainEase, duration: 0.7 },
         onComplete: () => {
-          unlockScroll();
+          // Clear the background lock before announcing the close: listeners
+          // (the header's surface probe) must observe an interactive page, not
+          // one still marked `inert`, or they read the wrong backdrop.
           unlockBackground();
+          unlockScroll();
           const target = triggerRef.current ?? previousFocusRef.current;
           target?.focus();
           previousFocusRef.current = null;
@@ -224,7 +227,11 @@ export function SiteMenu({ open, onClose, triggerRef }: SiteMenuProps) {
         closeTl
           .to(labels, { yPercent: 0, duration: 0.5 }, 0)
           .to(sheet, { yPercent: -110, duration: 0.9 }, 0)
-          .to(topbar, { autoAlpha: 0, duration: 0.22 }, 0.78)
+          // Opacity only. `autoAlpha` would park an inline `visibility: hidden`
+          // on the top bar that the next open — which animates opacity — never
+          // clears, so the logo and close button would vanish on every reopen.
+          // The overlay's own `autoAlpha: 0` below hides the whole tree anyway.
+          .to(topbar, { opacity: 0, duration: 0.22 }, 0.78)
           .to(
             panels,
             {
@@ -448,7 +455,7 @@ export function SiteMenu({ open, onClose, triggerRef }: SiteMenuProps) {
                   </span>
                   <span className="menu-overlay__portrait-media">
                     <Image
-                      src="/asset/selfie.jpg"
+                      src="/asset/beranda-fotoprofile.png"
                       alt="Fairuz Fadhil having coffee at a cafe"
                       fill
                       sizes="140px"

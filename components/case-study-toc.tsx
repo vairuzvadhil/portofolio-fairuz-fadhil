@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { caseStudyContent } from "@/components/case-study-content";
 
 export type TocItem = {
   id: string;
@@ -77,7 +78,7 @@ export function CaseStudyToc({ items }: { items: TocItem[] }) {
                   href={`#${item.id}`}
                   aria-current={active ? "location" : undefined}
                 >
-                  {item.label}
+                  <span className="cs-toc__text">{item.label}</span>
                 </a>
               </li>
             );
@@ -93,61 +94,11 @@ export function CaseStudyMobileToc({ items }: { items: TocItem[] }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const activeLabel = items.find((item) => item.id === activeId)?.label;
-  const visibleLabel = activeLabel ?? "Table of contents";
+  const visibleLabel = activeLabel ?? caseStudyContent.toc.fallbackLabel;
   const panelId = "cs-mobile-toc-panel";
 
-  // Track whether the bar is pinned below the fixed header. While it is,
-  // the header gets the same white surface as the bar so the two never
-  // visually collide during the hand-off.
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) {
-      return;
-    }
-
-    const media = window.matchMedia("(max-width: 1099px)");
-    const headerHeight =
-      Number.parseFloat(
-        window
-          .getComputedStyle(document.documentElement)
-          .getPropertyValue("--header-height"),
-      ) || 80;
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const stuck =
-        media.matches &&
-        root.getBoundingClientRect().top <= headerHeight + 1;
-
-      if (stuck) {
-        root.dataset.stuck = "true";
-      } else {
-        delete root.dataset.stuck;
-      }
-    };
-
-    const schedule = () => {
-      if (frame !== 0) {
-        return;
-      }
-      frame = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    media.addEventListener("change", schedule);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      media.removeEventListener("change", schedule);
-      delete root.dataset.stuck;
-    };
-  }, []);
-
+  // The header stays put on case studies, so the bar simply pins below it —
+  // no scroll-following is needed here.
   useEffect(() => {
     if (!open) {
       return;
@@ -182,6 +133,7 @@ export function CaseStudyMobileToc({ items }: { items: TocItem[] }) {
 
   return (
     <div className="cs-mobile-toc" ref={rootRef} data-open={open}>
+      <div className="cs-mobile-toc__scrim" aria-hidden="true" />
       <button
         type="button"
         className="cs-mobile-toc__bar"
@@ -224,7 +176,7 @@ export function CaseStudyMobileToc({ items }: { items: TocItem[] }) {
                   }
                   onClick={() => setOpen(false)}
                 >
-                  {item.label}
+                  <span className="cs-toc__text">{item.label}</span>
                 </a>
               </li>
             ))}

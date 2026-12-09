@@ -1,18 +1,39 @@
 export type ExperienceItem = {
   company: string;
   role: string;
-  location: string;
-  period: string;
-  summary: string;
-  points: string[];
+  /** Right-hand label in the Figma list: "Now", "2026", "2024". */
+  when: string;
+  /** Figma About marks the ongoing role with a red "Now" label. */
+  current?: boolean;
+  /** Long-form history, kept as the content source for future case studies. */
+  summary?: string;
+  points?: string[];
 };
 
+/* Order and labels follow Figma "About" (436:1144), Frame 34. */
 export const experience: ExperienceItem[] = [
   {
-    company: "PT Justika Siar Publika",
-    role: "Product Designer Internship",
-    location: "Ragunan, South Jakarta",
-    period: "Nov 2025 – May 2026",
+    company: "Metra-Net (Telkom Group)",
+    role: "UI/UX Designer Freelance",
+    when: "Now",
+    current: true,
+    summary:
+      "As a business unit providing digital product distribution services, Cazbox must revamp “Cazbond” app to remain relevant to customer needs.",
+    points: [
+      "Conducted qualitative interviews with 5 users to evaluate transaction and usability challenges in the Cazbond app.",
+      "Identified 3 recurring usability and trust-related themes including authentication friction, transaction confirmation gaps, and unclear salary deduction visibility, that shaped redesign priorities for the Cazbond revamp.",
+      "Delivered research reports and design recommendations to Product Manager and Business Development teams, supporting strategic decisions for the app redesign roadmap.",
+    ],
+  },
+  {
+    company: "PT Artifisial Generatif Indonesia (AGIA)",
+    role: "Product Designer",
+    when: "2026",
+  },
+  {
+    company: "Hukumonline.com",
+    role: "Product Designer Intern",
+    when: "2026",
     summary:
       "As a regulatory-technology, Hukomonline continuously develops digital solutions to improve accessibility and reliability of legal information for professionals and businesses.",
     points: [
@@ -23,23 +44,9 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
-    company: "PT Metra-Net",
-    role: "UI/UX Designer Freelance",
-    location: "Pancoran, South Jakarta",
-    period: "Jan 2025 – Present",
-    summary:
-      "As a business unit providing digital product distribution services, Cazbox must revamp “Cazbond” app to remain relevant to customer needs.",
-    points: [
-      "Conducted qualitative interviews with 5 users to evaluate transaction and usability challenges in the Cazbond app.",
-      "Identified 3 recurring usability and trust-related themes including authentication friction, transaction confirmation gaps, and unclear salary deduction visibility, that shaped redesign priorities for the Cazbond revamp.",
-      "Delivered research reports and design recommendations to Product Manager and Business Development teams, supporting strategic decisions for the app redesign roadmap.",
-    ],
-  },
-  {
-    company: "PT Metra-Net",
-    role: "UI/UX Designer Internship",
-    location: "Pancoran, South Jakarta",
-    period: "Sep 2024 – Dec 2024",
+    company: "Metra-Net (Telkom Group)",
+    role: "UI/UX Designer Intern",
+    when: "2024",
     summary:
       "As a Telkom Group company engaged in digital transformation, dashboard development is needed to improve the efficiency of business processes.",
     points: [

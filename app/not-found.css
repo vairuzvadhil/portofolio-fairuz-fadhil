@@ -1,0 +1,88 @@
+/* 404 — Figma frame `404`, node 1467:393 (1440×1024).
+   One 534px column centred on white: mark, copy stack, action row. The frame
+   has no auto layout of its own, so the 306/64/64 rhythm comes from the three
+   child frames rather than a single gap. */
+
+.not-found-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: var(--layout-header-height) var(--layout-margin-inline);
+  background: var(--color-background-default);
+}
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--not-found-stack-gap);
+  width: 100%;
+  max-width: var(--not-found-content-width);
+  text-align: center;
+}
+
+/* The Figma mark is 251 wide inside a 534 column, so it is capped rather than
+   stretched to the column. */
+.not-found__mark {
+  width: var(--not-found-mark-width);
+  max-width: 100%;
+  height: auto;
+}
+
+/* Figma Frame 216: heading and body stacked 16 apart, inside the 64 rhythm. */
+.not-found__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--not-found-copy-gap);
+}
+
+/* Averia Serif Libre Bold 24/32 — the same face as the Cazbox deck cards
+   (`.cs-testimonial`) and the Figma text style on node 1467:393. */
+.not-found__title {
+  margin: 0;
+  color: var(--not-found-title-color);
+  font-family: var(--font-family-serif);
+  font-size: var(--not-found-title-size);
+  line-height: var(--not-found-title-line-height);
+  font-weight: var(--font-weight-bold);
+}
+
+.not-found__body {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+/* Figma Frame 217: 366 wide, two 171 buttons 24 apart. */
+.not-found__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--not-found-actions-gap);
+}
+
+.not-found__action {
+  min-width: var(--not-found-button-min-width);
+}
+
+/* Figma Button (primary): Neutral12 fill and outline, Neutral00 label. */
+.not-found__action--primary {
+  border-color: var(--color-neutral-12);
+  background: var(--color-neutral-12);
+  color: var(--color-text-inverse);
+}
+
+.not-found__action--primary:hover {
+  background: var(--color-neutral-11);
+  border-color: var(--color-neutral-11);
+}
+
+@media (max-width: 767px) {
+  /* The row stacks in source order — secondary Home link above the primary CTA —
+     and the buttons span the column so neither reads as an afterthought. */
+  .not-found__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+}

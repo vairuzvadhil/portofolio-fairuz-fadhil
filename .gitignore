@@ -27,3 +27,20 @@ tsconfig.tsbuildinfo
 
 # Vercel
 .vercel/
+
+# Source video masters under asset/ are Figma exports (up to ~90 MB each).
+# The compressed, served copies live in public/asset/ and are the ones the
+# site ships, so the raw masters stay local to keep the repo pushable.
+asset/**/*.mp4
+
+# Local agent/skill tooling and session scratch
+.agents/
+.claude/
+.commandcode/
+.specify/
+skills-lock.json
+$COMMANDCODE_SCRATCHPAD/
+.probe*.mjs
+.measure.mjs
+.diffdump.mjs
+_ds.mjs

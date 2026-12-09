@@ -1,56 +1,14 @@
-export type ProjectMedia = {
-  kind: "illustration" | "dashboard" | "phone";
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-  sizes: string;
-};
-
-export type ProjectStat = {
-  value: string;
-  caption: string;
-};
-
-export type CaseStudySection =
-  | {
-      kind: "copy";
-      heading: string;
-      paragraphs: string[];
-      bullets?: string[];
-    }
-  | {
-      kind: "media";
-      src: string;
-      alt: string;
-      width: number;
-      height: number;
-      caption?: string;
-    }
-  | {
-      kind: "metrics";
-      items: { value: string; label: string }[];
-    };
-
-export type Project = {
-  slug: string;
-  order: number;
-  featured: boolean;
-  client: string;
-  projectName: string;
-  cardTitle: string;
-  media: ProjectMedia;
-  caseStudyTitle?: string;
-  summary?: string;
-  year?: string;
-  role?: string;
-  duration?: string;
-  team?: string;
-  stats?: ProjectStat[];
-  sections?: CaseStudySection[];
-  seo?: { title: string; description: string };
-  hasCaseStudy?: boolean;
-};
+/**
+ * Project catalogue.
+ *
+ * The catalogue is the single source for the work index, the home page and
+ * both case-study routes. Case study content lives in `case-study-dsai.ts`
+ * and `case-study-cazbox.ts`; the shapes they are written against live in
+ * `case-study-model.ts`.
+ */
+import { cazboxCaseStudy } from "@/components/case-study-cazbox";
+import { dsaiCaseStudy } from "@/components/case-study-dsai";
+import type { Project } from "@/components/case-study-model";
 
 const projectCatalog: Project[] = [
   {
@@ -61,6 +19,8 @@ const projectCatalog: Project[] = [
     projectName: "DSAI",
     cardTitle:
       "Turning a Design System into Something AI Could Understand",
+    hasCaseStudy: true,
+    caseStudy: dsaiCaseStudy,
     stats: [
       {
         value: "85%",
@@ -69,10 +29,10 @@ const projectCatalog: Project[] = [
     ],
     media: {
       kind: "illustration",
-      src: "/asset/illustration.png",
+      src: "/asset/works-dsai.png",
       alt: "Component sampler from the Hukomonline design system — label, buttons, chip, tooltip, and search field",
-      width: 1278,
-      height: 836,
+      width: 852,
+      height: 557,
       sizes: "(max-width: 767px) 62vw, 427px",
     },
   },
@@ -84,6 +44,7 @@ const projectCatalog: Project[] = [
     projectName: "Dashboard",
     cardTitle: "Solving Operational Friction Across Three Different Teams",
     hasCaseStudy: true,
+    caseStudy: cazboxCaseStudy,
     stats: [
       {
         value: "+45%",
@@ -92,7 +53,7 @@ const projectCatalog: Project[] = [
     ],
     media: {
       kind: "dashboard",
-      src: "/asset/cazbox-dashboard.png",
+      src: "/asset/works-dashboard.png",
       alt: "Cazbox dashboard — digital balance overview with monthly transaction chart",
       width: 1513,
       height: 1078,
@@ -109,12 +70,13 @@ const projectCatalog: Project[] = [
       "How a Web-Based Stunting Reporting System Was Reimagined for Mobile Users?",
     media: {
       kind: "phone",
-      src: "/asset/cazbox-mobile.png",
+      src: "/asset/works-bkkbn.png",
       alt: "Cazbox mobile app — welcome screen with digital balance and programme shortcuts",
-      width: 855,
-      height: 1084,
+      width: 570,
+      height: 723,
       sizes: "(max-width: 767px) 41vw, 284px",
     },
+    locked: true,
   },
 ];
 
@@ -130,3 +92,27 @@ for (const project of projectCatalog) {
 export const projects = [...projectCatalog].sort(
   (a, b) => a.order - b.order,
 );
+
+export function getProject(slug: string): Project {
+  const project = projectCatalog.find((entry) => entry.slug === slug);
+
+  if (!project) {
+    throw new Error(`Unknown project slug: ${slug}`);
+  }
+
+  return project;
+}
+
+const withCaseStudy = projects.filter((project) => project.caseStudy);
+
+/** Next published case study in `order`, wrapping at the end of the list. */
+export function getNextCaseStudy(slug: string): Project {
+  const index = withCaseStudy.findIndex((project) => project.slug === slug);
+  const next = withCaseStudy[(index + 1) % withCaseStudy.length];
+
+  if (index === -1 || !next) {
+    throw new Error(`No next case study for ${slug}`);
+  }
+
+  return next;
+}

@@ -6,30 +6,38 @@
 .about-page {
   position: relative;
   z-index: 1;
-  background: var(--bg);
-  /* title line box starts at y 165; experience ends 128 before the footer */
-  padding-block: 165px 128px;
+  background: var(--color-background-default);
+  /* Figma About: content frame runs 168 → 1515, footer band starts at 1674,
+     so 159 stays clear above the footer. */
+  padding-block: 168px 159px;
 }
 
-.about-page__title {
-  margin: 0;
-  color: var(--text);
+/* Figma places every About element in a 996 column at x222 of the 1440
+   canvas — the intro, the Experience list and its centered title. */
+.about-container {
+  width: min(996px, calc(100% - (var(--layout-margin-inline) * 2)));
+  margin-inline: auto;
 }
 
+/* Figma Frame 169: photo 285 at x0, copy 591 at x405. */
 .about-intro {
   display: grid;
-  grid-template-columns: 386fr 589fr;
-  column-gap: 225px; /* 386 + 225 + 589 = 1200 */
-  margin-top: 129px;
+  grid-template-columns: 285fr 591fr;
+  column-gap: 120px;
+}
+
+/* Figma Frame 168 stacks the portrait plate and the CV button. */
+.about-intro__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .about-intro__portrait {
   position: relative;
   width: 100%;
-  aspect-ratio: 386 / 469;
-  margin-top: 4px;
+  aspect-ratio: 285 / 360;
   overflow: hidden;
-  background: var(--bg-placeholder);
 }
 
 .about-intro__portrait img {
@@ -37,148 +45,160 @@
   object-position: center;
 }
 
-.about-intro__copy {
-  padding-top: 6px;
+/* Figma: the 149×48 button sits 44 below the portrait plate. */
+.about-intro__cv {
+  margin-top: 44px;
 }
 
+.about-intro__copy {
+  padding-top: 0;
+}
+
+/* Figma About: intro heading H3 32/48 SemiBold; body Body 2 16/24. */
 .about-intro__heading {
   margin: 0;
-  color: var(--text);
-  font-size: var(--fs-title-lg);
-  line-height: 44px;
-  font-weight: var(--fw-medium);
-  letter-spacing: var(--tracking-title);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-heading-3);
+  line-height: var(--line-height-heading-3);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-normal);
 }
 
 .about-intro__body {
-  margin: 30px 0 0;
-  color: var(--text-secondary);
-  font-size: var(--fs-body);
-  line-height: 24px;
+  margin: var(--space-stack-snug) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+/* Figma emphasises selected phrases inside the body copy with weight 600 at
+   Neutral10 (#4f4f4f) — darker than the surrounding secondary body text. */
+.about-intro__body strong {
+  color: var(--color-neutral-10);
+  font-weight: var(--font-weight-semibold);
 }
 
 .about-intro__body + .about-intro__body {
-  margin-top: 24px;
+  margin-top: var(--space-stack-snug);
 }
 
+/* Figma: the intro block ends at y744, the Experience title starts at 908. */
 .about-experience {
-  margin-top: 148px;
+  margin-top: 164px;
 }
 
+/* Figma: "Experience" is Title 24/36 SemiBold, centered across the 996 col. */
 .about-experience__title {
   margin: 0;
-  color: var(--text);
-  font-size: var(--fs-title-lg);
-  line-height: 44px;
-  font-weight: var(--fw-medium);
-  letter-spacing: var(--tracking-title);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-normal);
   text-align: center;
 }
 
+/* Figma Frame 34 starts 108 below the block top — 72 below the title. */
 .exp-list {
-  margin: 96px 0 0;
+  margin: 72px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.exp-trigger {
+/* Figma Frame 20/23/21/24: 76-tall row, rule 33 below the content, next row
+   32 after the rule — a 141 pitch. Company + role sit in a 533 column; the
+   period sits at the right. */
+.exp-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  width: 100%;
-  padding: 27px 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  text-align: left;
-  cursor: pointer;
+  min-height: 76px;
+  padding: 0 0 32px;
+  border-bottom: var(--border-width-thin) solid var(--color-neutral-02);
 }
 
-.exp-trigger__company {
-  display: block;
-  color: var(--text);
-  font-size: 24px;
-  font-weight: var(--fw-regular);
-  line-height: 32px;
+.exp-item + .exp-item {
+  padding-top: 32px;
 }
 
-.exp-trigger__role {
-  display: block;
-  margin-top: 12px;
-  color: var(--text-secondary);
-  font-size: 24px;
-  font-weight: var(--fw-regular);
-  line-height: 32px;
+.exp-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
-.exp-trigger__icon {
-  flex: 0 0 auto;
-  width: 48px;
-  height: 48px;
-  color: var(--text);
-  transition: transform 400ms var(--ease-main),
-    opacity var(--duration-fast) ease;
+.exp-item__text {
+  min-width: 0;
 }
 
-.exp-trigger[aria-expanded="true"] .exp-trigger__icon {
-  transform: rotate(180deg);
-}
-
-.exp-trigger:hover .exp-trigger__icon {
-  opacity: 0.6;
-}
-
-.exp-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 400ms var(--ease-main);
-}
-
-.exp-panel[data-open="true"] {
-  grid-template-rows: 1fr;
-}
-
-.exp-panel__inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.exp-panel__content {
-  padding-bottom: 27px;
-}
-
-.exp-panel__meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
+.exp-item__company {
   margin: 0;
-  color: var(--text-faint);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-medium);
-  line-height: var(--lh-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body-large);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-large);
 }
 
-.exp-panel__summary {
-  margin: 20px 0 0;
-  color: var(--text-secondary);
-  font-size: var(--fs-body);
-  line-height: 24px;
+.exp-item__role {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-large);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body-large);
 }
 
-.exp-panel__points {
-  margin: 16px 0 0;
-  padding-left: 20px;
-  color: var(--text-secondary);
-  font-size: var(--fs-body);
-  line-height: 24px;
+/* Figma "Now" — red 20/32 SemiBold, right aligned. The label reads as live via
+   a small status dot that pulses; the text itself stays at full opacity. The
+   earlier version pulsed the text's own opacity down to 0.45, which dropped the
+   label to 2.07:1 against white and failed axe intermittently depending on
+   where in the cycle the scan landed. A decorative dot can pulse freely because
+   it carries no text. */
+.exp-item__now {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  flex: 0 0 auto;
+  color: var(--color-status-live);
+  font-size: var(--font-size-body-large);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-large);
 }
 
-.exp-panel__points li + li {
-  margin-top: 8px;
+.exp-item__now::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-status-live);
+  animation: exp-now-pulse 2.4s var(--motion-ease-standard) infinite;
+}
+
+@keyframes exp-now-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-item__now::before {
+    animation: none;
+  }
+}
+
+.exp-item__year {
+  margin: 0;
+  flex: 0 0 auto;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-large);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-large);
 }
 
 @media (max-width: 1199px) {
@@ -198,8 +218,11 @@
   }
 
   .about-intro__portrait {
-    width: 100%;
-    max-width: 386px;
+    /* Home's plate is 203×253; the single column would otherwise stretch the
+       portrait to the full width and read as oversized next to the copy. */
+    width: 203px;
+    max-width: 100%;
+    aspect-ratio: 203 / 253;
     margin-top: 0;
   }
 
@@ -229,35 +252,25 @@
     margin-top: 48px;
   }
 
-  .exp-trigger {
+  .exp-item {
     gap: 16px;
-    padding-block: 20px;
-  }
-
-  .exp-trigger__company,
-  .exp-trigger__role {
-    font-size: 20px;
-    line-height: 28px;
-  }
-
-  .exp-trigger__role {
-    margin-top: 6px;
-  }
-
-  .exp-trigger__icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .exp-panel__content {
+    min-height: 0;
     padding-bottom: 20px;
   }
 
-  .exp-panel__summary {
-    margin-top: 16px;
+  .exp-item + .exp-item {
+    padding-top: 20px;
   }
 
-  .exp-panel__points {
-    margin-top: 12px;
+  .exp-item__company,
+  .exp-item__role,
+  .exp-item__now,
+  .exp-item__year {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .exp-item__role {
+    margin-top: 6px;
   }
 }

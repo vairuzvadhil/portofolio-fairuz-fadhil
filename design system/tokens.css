@@ -1,86 +1,146 @@
 /* ==========================================================================
-   Fairuz Fadhli Portfolio - Design Tokens
-   Diekstrak dari Beranda.png & Works.png (mockup @4x, kanvas desain 1440px)
-   --------------------------------------------------------------------------
-   Struktur:
-   1. Primitives   - nilai mentah
-   2. Semantic     - peran pemakaian (default = tema terang)
-   3. Typography   - font family & skala
-   4. Space        - skala spacing & gap
-   5. Layout       - ukuran halaman, section, komponen
-   6. Radius / Border / Shadow
-   Tema gelap: tambahkan class .theme-dark pada section gelap.
+   Fairuz Fadhil Portfolio — Design Tokens
+   Source of truth: Figma "PORTOOO" (6HxjGliGwwJa4Juiwobg3z), pages
+   "foundation" (57:105) and "Interface" (57:106).
+
+   Naming follows the three-tier model from EightShapes
+   (medium.com/eightshapes-llc/naming-tokens-in-design-systems-9e86c7444676):
+     1. primitive  — raw value, no meaning          color-neutral-11, radius-lg
+     2. semantic   — role in the UI                 color-text-primary, space-inline-lg
+     3. component  — scoped to one component        button-height-md, chip-padding-inline
+   Tokens are named by the job they do. A primitive is never consumed by a
+   component directly; components read semantics, semantics read primitives.
    ========================================================================== */
 
 :root {
-  /* 1. PRIMITIVES ------------------------------------------------------- */
-  --gray-950: #141414; /* section gelap */
-  --gray-900: #323232; /* teks utama / kartu media di atas gelap */
-  --gray-600: #4c4c4c; /* hairline di atas gelap */
-  --gray-500: #8a8a8a; /* teks sekunder di atas putih */
-  --gray-400: #a4a4a4; /* label mikro di atas putih */
-  --gray-400d: #909090; /* label mikro di atas gelap */
-  --gray-350: #bababa; /* teks sekunder di atas gelap */
-  --gray-300: #dedede; /* hairline di atas putih */
-  --gray-100: #eeeeee; /* badge logo */
-  --gray-50: #f6f6f6; /* footer / thumbnail / chip */
-  --gray-25: #f8f8f8; /* placeholder foto */
-  --white: #ffffff;
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVES — colour
+     Figma paint styles Neutral00 … Neutral12 (foundation page).
+     ---------------------------------------------------------------------- */
+  --color-neutral-00: #ffffff;
+  --color-neutral-01: #f6f6f6;
+  --color-neutral-02: #eeeeee;
+  --color-neutral-03: #e5e5e5;
+  --color-neutral-04: #dcdcdc;
+  --color-neutral-05: #cbcbcb;
+  --color-neutral-06: #b9b9b9;
+  --color-neutral-07: #a8a8a8;
+  --color-neutral-08: #8a8a8a;
+  --color-neutral-09: #6d6d6d;
+  --color-neutral-10: #4f4f4f;
+  --color-neutral-11: #323232;
+  --color-neutral-12: #141414;
 
-  /* Warna artwork proyek (bukan warna UI situs) */
-  --accent-blue: #00458a;
-  --accent-yellow: #fcd860;
+  /* Artwork colours — only inside project imagery, never on UI chrome */
+  --color-artwork-blue: #00458a;
+  --color-artwork-yellow: #ffe168;
 
-  /* Permukaan konten studi kasus (kartu insight & testimoni) */
-  --cs-note-bg: #e1f0ff;
-  --cs-quote-bg: #fffcdd;
-  --cs-quote-ink: #735200;
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC — colour (light theme is the default)
+     ---------------------------------------------------------------------- */
+  --color-background-default: var(--color-neutral-00);
+  --color-background-subtle: var(--color-neutral-01);
+  --color-background-muted: var(--color-neutral-02);
+  --color-background-inverse: var(--color-neutral-12);
+  --color-background-inverse-raised: var(--color-neutral-11);
 
-  /* 2. SEMANTIC (tema terang = default) --------------------------------- */
-  --bg: var(--white);
-  --bg-soft: var(--gray-50);
-  --bg-badge: var(--gray-100);
-  --bg-placeholder: var(--gray-25);
+  --color-text-primary: var(--color-neutral-11);
+  --color-text-secondary: var(--color-neutral-09);
+  --color-text-tertiary: var(--color-neutral-09);
+  /* Text sitting on a tinted surface (note card #e1f0ff, tooltip #eeeeee).
+     `neutral-09` only reaches 4.46:1 there, so tinted surfaces step one darker. */
+  --color-text-on-tint: var(--color-neutral-10);
+  --color-text-inverse: var(--color-neutral-00);
+  --color-text-inverse-secondary: var(--color-neutral-06);
+  --color-text-inverse-tertiary: var(--color-neutral-08);
 
-  --text: var(--gray-900);
-  --text-secondary: var(--gray-500);
-  --text-faint: var(--gray-400);
+  --color-border-subtle: var(--color-neutral-04);
+  --color-border-strong: var(--color-neutral-11);
+  --color-border-inverse: var(--color-neutral-10);
 
-  --border: var(--gray-300);
-  --border-strong: var(--gray-900);
+  /* Narrative surfaces used by case-study content blocks.
+     Present in the Figma file but not part of the UI chrome. */
+  --color-surface-note: #e1f0ff;
+  --color-surface-quote: #fffcdd;
+  --color-text-quote: #735200;
 
-  /* 3. TYPOGRAPHY -------------------------------------------------------- */
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    sans-serif;
-  --font-display: "Anton", "Archivo Narrow", "Oswald", sans-serif;
+  /* Case-study deck cards (Figma `card-testi 1-3`, node 469:108/470:114/469:111):
+     one surface, one border and one text colour per role. Merchant reuses the
+     quote tokens above; Operations and Reviewer carry their own. */
+  --color-surface-quote-merchant: var(--color-surface-quote);
+  --color-border-quote-merchant: #ffe197;
+  --color-text-quote-merchant: var(--color-text-quote);
 
-  --fs-display: 38px; /* judul halaman/hero */
-  --lh-display: 1.16; /* 44px */
-  --fs-title-lg: 32px; /* judul karya / lead / statistik */
-  --lh-title-lg: 1.25; /* 40px */
-  --fs-title-md: 28px; /* link nav footer */
-  --lh-title-md: 1.3;
-  --fs-wordmark: 28px; /* badge logo (font display) */
-  --fs-eyebrow: 19px; /* nama di hero (font display) */
-  --fs-menu: clamp(44px, 6.4vw, 92px); /* link menu fullscreen */
-  --lh-menu: 1.02; /* link menu fullscreen */
-  --fs-body: 16px;
-  --lh-body: 2; /* 32px */
-  --fs-body-sm: 15px;
-  --lh-body-sm: 1.6; /* 24px */
-  --fs-label: 13px;
-  --lh-label: 1.23;
-  --fs-button: 14px;
+  --color-surface-quote-operations: #eaf8f5;
+  --color-border-quote-operations: #acfce7;
+  --color-text-quote-operations: #1a6e58;
 
-  --tracking-display: -0.02em;
-  --tracking-title: -0.01em;
-  --tracking-label: 0.08em;
+  --color-surface-quote-reviewer: #f9ecf7;
+  --color-border-quote-reviewer: #ffbff2;
+  --color-text-quote-reviewer: #aa298f;
 
-  --fw-regular: 400;
-  --fw-medium: 500;
-  --fw-semibold: 600;
+  /* Emphasis copy: a strong body paragraph is the primary text colour, not the
+     secondary one (Figma Frame 30, Cazbox business-landscape copy). */
+  --color-text-strong: var(--color-neutral-11);
 
-  /* 4. SPACE ------------------------------------------------------------- */
+  /* Live indicator — Figma About "Now" label (#ff3840), darkened to clear
+     4.5:1 on white for the 20px Semibold text. */
+  --color-status-live: #d92d20;
+
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVES — typography
+     Figma text styles: "Plus Jakarta Sans/<role>/<size>/<weight>".
+     Scale: Display 62 · H1 44 · H2 36 · H3 32 · Title 24 · Body 1 20 ·
+     Body 2 16 · Label 12. Line heights are the Figma values, not ratios.
+     ---------------------------------------------------------------------- */
+  --font-family-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-family-display: "Anton", "Archivo Narrow", "Oswald", sans-serif;
+  --font-family-serif: "Averia Serif Libre", ui-serif, Georgia, serif;
+
+  --font-size-display: 62px;
+  --font-size-heading-1: 44px;
+  --font-size-heading-2: 36px;
+  --font-size-heading-3: 32px;
+  --font-size-title: 24px;
+  --font-size-body-large: 20px;
+  --font-size-body: 16px;
+  --font-size-label: 12px;
+
+  --line-height-display: 93px;
+  --line-height-heading-1: 66px;
+  --line-height-heading-2: 54px;
+  --line-height-heading-3: 48px;
+  --line-height-title: 36px;
+  --line-height-body-large: 32px;
+  --line-height-body: 24px;
+  --line-height-label: 18px;
+
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --letter-spacing-normal: 0em;
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-wide: 0.04em;
+
+  /* Site-specific type roles not covered by the Figma file:
+     - wordmark/eyebrow: Anton, logo badge + hero name
+     - menu: fullscreen navigation link (overlay has no Figma screen) */
+  --font-size-wordmark: 24px;
+  --line-height-wordmark: 1;
+  --font-size-eyebrow: 16px;
+  --line-height-eyebrow: 24px;
+  --font-size-menu: clamp(44px, 6.4vw, 92px);
+  --line-height-menu: 1.02;
+
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVES — space (4px base, values measured in Figma)
+     The numbered ramp keeps the values already shipped in menu/case-study
+     layout so a token rename never moves existing geometry.
+     ---------------------------------------------------------------------- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -91,110 +151,270 @@
   --space-8: 64px;
   --space-9: 96px;
   --space-10: 124px;
+  --space-11: 152px;
+  --space-12: 248px;
 
-  --gap-row: var(--space-10); /* antar baris karya */
-  --gap-media-text: var(--space-7); /* media -> teks */
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC — spacing
+     Roles measured from the Figma Interface page. Components read these,
+     never the numbered primitives.
+     ---------------------------------------------------------------------- */
+  --space-stack-label: 16px; /* label → card title inside a block */
+  --space-stack-caption: 13px; /* stat chip → caption */
+  --space-stack-snug: 24px; /* hero eyebrow → headline; footer detail lines */
+  --space-stack-default: 32px; /* lead paragraph → body */
+  --space-gap-inline-lg: 44px; /* media column ↔ text column */
+  --space-gap-block: 72px; /* heading block → stat block inside a row */
+  --space-gap-column: 62px; /* footer heading → column content */
+  --space-gap-section: 124px; /* between work rows and sections */
+  --space-block-section: var(--space-gap-section);
+  --space-inline-lg: var(--space-gap-inline-lg);
+  --space-stack-column: var(--space-gap-column);
 
-  /* 5. LAYOUT ------------------------------------------------------------ */
-  --page-padding-x: 120px;
-  --content-max: 1200px;
-  --section-padding-y: 150px;
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVES — layout grid
+     Figma grid style "Default": 12 columns, 20 gutter, 120 margin, 1440 canvas.
+     ---------------------------------------------------------------------- */
+  --layout-canvas-max: 1440px;
+  --layout-content-max: 1200px;
+  --layout-margin-inline: 120px;
+  --layout-grid-columns: 12;
+  --layout-grid-gutter: 20px;
+  --layout-header-height: 80px;
 
-  --header-height: 80px;
-  --logo-badge-w: 95px;
-  --logo-badge-h: 40px;
-  --menu-btn-w: 100px;
-  --menu-btn-h: 48px;
-
-  --media-ratio: 1.545; /* lebar / tinggi kartu media */
-
-  /* 6. RADIUS / BORDER / SHADOW ------------------------------------------ */
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVES — radius / border
+     Figma radii observed: 0 (default), 4, 6, 12, 20, 24, 999.
+     24 is the narrative-card radius (challenge cards, HMW panel, team
+     tooltip); controls stay at 20.
+     Static surfaces are square; only controls are rounded.
+     ---------------------------------------------------------------------- */
   --radius-none: 0px;
-  --radius-xs: 2px;
-  --radius-pill: 999px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-tooltip: 14px;
+  --radius-full: 999px;
 
-  --border-width: 1px;
+  --border-width-thin: 1px;
 
-  /* 7. MOTION ------------------------------------------------------------ */
-  --ease-main: cubic-bezier(0.65, 0.01, 0.05, 0.99);
-  --duration-fast: 160ms;
-  --duration-base: 320ms;
-  --duration-menu: 900ms;
+  /* Effects: the Figma UI is flat. No shadow tokens exist on purpose —
+     layers are separated by background colour only. */
+  --overlay-scrim-background: color-mix(
+    in srgb,
+    var(--color-neutral-09) 24%,
+    transparent
+  );
+  --overlay-scrim-blur: 6px;
 
-  /* Flat design - tidak ada shadow. Diferensiasi lewat warna background. */
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVES — motion
+     Carried over unchanged from the shipped animation work.
+     ---------------------------------------------------------------------- */
+  --motion-ease-standard: cubic-bezier(0.65, 0.01, 0.05, 0.99);
+  --motion-duration-fast: 160ms;
+  --motion-duration-base: 320ms;
+  --motion-duration-menu: 900ms;
+
+  /* Component — button
+     Figma Button frames: 48 tall, radius 20, padding 12/16, 10 gap.
+     Fills/strokes vary by variant, so those stay semantic. */
+  --button-height: 48px;
+  --button-min-width: 100px;
+  --button-padding-block: var(--space-3);
+  --button-padding-inline: var(--space-4);
+  --button-gap: 10px;
+  --button-font-size: var(--font-size-body);
+  --button-line-height: var(--line-height-body);
+  --button-font-weight: var(--font-weight-semibold);
+  --button-radius: var(--radius-xl);
+
+  /* Component — case study: long-form column, Body 1 20/32 */
+  --case-study-body-size: var(--font-size-body-large);
+  --case-study-body-line-height: var(--line-height-body-large);
+  --case-study-section-gap: var(--space-10);
+
+  /* Component — logo badge: 95×40, 8 padding, Neutral02 fill */
+  --logo-badge-width: 95px;
+  --logo-badge-height: 40px;
+  --logo-badge-padding: var(--space-2);
+  --logo-badge-background: var(--color-background-muted);
+
+  /* Component — 404 (Figma frame `404`, node 1467:393): one 534px column
+     centred on white. Mark 251 wide, copy stack 16 apart, 64 between the mark,
+     the copy and the action row, both buttons 171 wide.
+     The heading is Neutral10 in Figma and has no semantic text token of its
+     own, so the mapping lives here instead of the route sheet. */
+  --not-found-content-width: 534px;
+  --not-found-mark-width: 251px;
+  --not-found-stack-gap: var(--space-8);
+  --not-found-copy-gap: var(--space-4);
+  --not-found-actions-gap: var(--space-5);
+  --not-found-button-min-width: 171px;
+  --not-found-title-color: var(--color-neutral-10);
+  /* Averia Serif Libre Bold 24/32. The type scale has no serif role and its
+     Title token carries a 36 line-height, so this pair is stated here rather
+     than borrowed from `--line-height-title`. */
+  --not-found-title-size: var(--font-size-title);
+  --not-found-title-line-height: 32px;
+
+  /* Component — stat chip: Neutral01 fill, 6/8 padding, H3 number */
+  --chip-background: var(--color-background-subtle);
+  --chip-padding-block: 6px;
+  --chip-padding-inline: var(--space-2);
+  --chip-radius: var(--radius-none);
+
+  /* Component — work row: media 1.545:1, 44 gap, 72 block gap */
+  --work-media-ratio: 1.545;
+  --work-media-background: var(--color-background-inverse-raised);
+
+  /* Component — next-work thumbnail: the 488×316 panel (ratio 1.544) that
+     frames the next project's preview. The panel reuses the beranda/works
+     `.media-*` percentages, so it carries no padding of its own. */
+  --next-work-panel-ratio: 1.544;
+  --next-work-panel-background: var(--color-background-inverse-raised);
 }
 
-/* Tema gelap: pakaikan pada section gelap (hero, selected works) */
+/* --------------------------------------------------------------------------
+   Dark surface. Figma paints these sections #141414 and flips text/border
+   roles (sections "Selected Works", hero, fullscreen menu).
+   ------------------------------------------------------------------------ */
 .theme-dark {
-  --bg: var(--gray-950);
-  --bg-soft: var(--gray-900);
-  --bg-badge: var(--gray-100);
+  --color-background-default: var(--color-neutral-12);
+  --color-background-subtle: var(--color-neutral-11);
+  --color-background-muted: var(--color-neutral-02);
+  --color-background-inverse: var(--color-neutral-00);
 
-  --text: var(--white);
-  --text-secondary: var(--gray-350);
-  --text-faint: var(--gray-400d);
+  --color-text-primary: var(--color-neutral-00);
+  --color-text-secondary: var(--color-neutral-06);
+  --color-text-tertiary: var(--color-neutral-08);
 
-  --border: var(--gray-600);
-  --border-strong: var(--white);
+  --color-border-subtle: var(--color-neutral-10);
+  --color-border-strong: var(--color-neutral-00);
+
+  /* A component token declared on :root resolves its var() once, on :root,
+     so a theme override of the semantic it wraps never reaches the component.
+     Any component token that wraps a theme-sensitive semantic must be
+     re-declared here. Figma: chip is neutral-01 on light, neutral-11 on dark. */
+  --chip-background: var(--color-background-subtle);
 }
 
-/* Base ringan (opsional, boleh dipakai atau diganti sesuai stack) */
+/* -------------------------------------------------------------------------- */
+/* Base                                                                        */
+/* -------------------------------------------------------------------------- */
+
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  background: var(--color-background-default);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
   -webkit-font-smoothing: antialiased;
 }
 
-.container {
-  max-width: var(--content-max);
-  margin-inline: auto;
-  padding-inline: var(--page-padding-x);
+/* -------------------------------------------------------------------------- */
+/* Type roles                                                                  */
+/* -------------------------------------------------------------------------- */
+
+.text-display {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+  letter-spacing: var(--letter-spacing-normal);
 }
 
-/* Utilitas tipografi ringkas */
-.t-display {
-  font: var(--fw-medium) var(--fs-display) / var(--lh-display) var(--font-sans);
-  letter-spacing: var(--tracking-display);
+.text-heading-1 {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-heading-1);
+  line-height: var(--line-height-heading-1);
+  font-weight: var(--font-weight-bold);
 }
-.t-title-lg {
-  font: var(--fw-medium) var(--fs-title-lg) / var(--lh-title-lg) var(--font-sans);
-  letter-spacing: var(--tracking-title);
+
+.text-heading-2 {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-heading-2);
+  line-height: var(--line-height-heading-2);
+  font-weight: var(--font-weight-bold);
 }
-.t-label {
-  font: var(--fw-medium) var(--fs-label) / var(--lh-label) var(--font-sans);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+
+.text-heading-3 {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-heading-3);
+  line-height: var(--line-height-heading-3);
+  font-weight: var(--font-weight-semibold);
 }
-.t-wordmark {
-  font-family: var(--font-display);
-  font-size: var(--fs-wordmark);
-  line-height: 1;
+
+.text-title {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: var(--font-weight-semibold);
 }
-.t-eyebrow {
-  font-family: var(--font-display);
-  font-size: var(--fs-eyebrow);
-  line-height: 1;
-  letter-spacing: 0.02em;
+
+.text-body-large {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-body-large);
+  line-height: var(--line-height-body-large);
+  font-weight: var(--font-weight-regular);
+}
+
+.text-body {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-regular);
+}
+
+.text-label {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-medium);
+}
+
+.text-wordmark {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-wordmark);
+  line-height: var(--line-height-wordmark);
+  font-weight: var(--font-weight-regular);
+}
+
+.text-eyebrow {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-eyebrow);
+  line-height: var(--line-height-eyebrow);
+  font-weight: var(--font-weight-regular);
   text-transform: uppercase;
 }
 
-/* Responsif: pada layar kecil, rapatkan margin halaman & perkecil display */
+/* -------------------------------------------------------------------------- */
+/* Responsive overrides — the Figma file only defines the 1440 canvas.          */
+/* -------------------------------------------------------------------------- */
+
 @media (max-width: 1199px) {
   :root {
-    --page-padding-x: 48px;
+    --layout-margin-inline: 48px;
   }
 }
+
 @media (max-width: 767px) {
   :root {
-    --page-padding-x: 24px;
-    --fs-display: 32px;
-    --fs-title-lg: 26px;
-    --fs-title-md: 22px;
-    --gap-row: 64px;
-    --section-padding-y: 96px;
+    --layout-margin-inline: 24px;
+
+    --font-size-display: 44px;
+    --line-height-display: 60px;
+    --font-size-heading-1: 36px;
+    --line-height-heading-1: 50px;
+    --font-size-heading-2: 32px;
+    --line-height-heading-2: 46px;
+    --font-size-heading-3: 26px;
+    --line-height-heading-3: 38px;
+    --font-size-title: 22px;
+    --line-height-title: 32px;
+
+    --space-block-section: var(--space-8);
   }
 }
