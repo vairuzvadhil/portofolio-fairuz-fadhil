@@ -19,6 +19,9 @@
   /* Figma Frame 27: the stat block is only 163 wide, so "across reusable
      components." wraps to two lines and the column ends at y1419. */
   --cs-stat-width: 163px;
+  /* Figma Frame 23 (687:986): the caption is Neutral07 here, where the Cazbox
+     study paints it Neutral06. */
+  --cs-toc-caption: var(--color-neutral-07);
 }
 
 /* Figma opens the body 161px below the intro block — the stat sits at 1295

@@ -53,6 +53,12 @@
   --color-text-inverse: var(--color-neutral-00);
   --color-text-inverse-secondary: var(--color-neutral-06);
   --color-text-inverse-tertiary: var(--color-neutral-08);
+  /* Figma's TOC text colours, verbatim: Neutral08 (#8a8a8a, 3.45:1 on white)
+     for the resting rows and the caption, Neutral11 for the active row. The
+     whole case-study TOC now matches Figma, so this one token feeds both the
+     caption and the links. An exception, not a role to reach for: every other
+     label stays `--color-text-secondary` (5.17:1). See design.md. */
+  --color-text-decorative: var(--color-neutral-08);
 
   --color-border-subtle: var(--color-neutral-04);
   --color-border-strong: var(--color-neutral-11);

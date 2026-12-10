@@ -20,6 +20,11 @@
      the rhythm down but must keep it above every within-section gap. */
   --cs-section-rhythm: 352px;
 
+  /* Figma Frame 23 paints the TOC caption differently per study — Cazbox
+     Neutral06, DSAI Neutral07 — so each route sheet sets this one token.
+     The shared value is the DSAI one. */
+  --cs-toc-caption: var(--color-neutral-07);
+
   background: var(--color-neutral-00);
 }
 
@@ -159,7 +164,10 @@
 
 .cs-toc__label {
   margin: 0;
-  color: var(--color-text-secondary);
+  /* Figma Frame 23: caption 12/18 Medium. Cazbox paints it Neutral06 and DSAI
+     Neutral07, so the colour is the one per-route token here; the route sheet
+     sets it. */
+  color: var(--cs-toc-caption);
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-medium);
   line-height: 18px;
@@ -174,10 +182,14 @@
   list-style: none;
 }
 
+/* Figma Frame 54: every row 12/18 SemiBold, Neutral08 for the ones still ahead
+   and Neutral11 for the row the reader is on. Both studies share this.
+   The owner asked for the whole TOC to match Figma verbatim, so this column
+   sits at 3.45:1 — `a11y.spec.ts` exempts the TOC from `color-contrast`. */
 .cs-toc__list a {
   position: relative;
   display: block;
-  color: var(--color-text-secondary);
+  color: var(--color-text-decorative);
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-semibold);
   line-height: 18px;

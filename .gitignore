@@ -1,8 +1,54 @@
 # Added by Wonder when it set up Git in this folder. Edit it freely.
+
+# ---------------------------------------------------------------------------
+# Credentials and local secrets — never publish these
+# ---------------------------------------------------------------------------
+# Environment files. Only the template is allowed through, so a real .env
+# (with API keys, database URLs, tokens) can never be staged by accident.
 .env*
 !.env.example
+.envrc
+.envrc.local
+
+# Private keys and certificates
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.der
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+.ssh/
+.gnupg/
+
+# Cloud and package-manager credentials
+.aws/
+.azure/
+.gcp/
+.npmrc
+.yarnrc
+.pypi/
+.pypa/
+.netrc
+_netrc
+
+# Service-account / credential JSON blobs
+credentials.json
+*credentials.json
+service-account*.json
+*service-account*.json
+serviceAccount*.json
+
+# OS junk
 .DS_Store
 Thumbs.db
+
+# Build and dependency output
 node_modules/
 .next/
 .nuxt/
@@ -25,7 +71,7 @@ blob-report/
 # Build artifacts
 tsconfig.tsbuildinfo
 
-# Vercel
+# Vercel — project ids and env pulls live here
 .vercel/
 
 # Source video masters under asset/ are Figma exports (up to ~90 MB each).

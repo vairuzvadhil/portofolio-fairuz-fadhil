@@ -78,6 +78,7 @@ Figma punya **13 paint style netral** (`Neutral00`–`Neutral12`) plus 3 gradien
 | `--color-text-secondary` | `neutral-09` | `neutral-06` |
 | `--color-text-tertiary` | `neutral-09` | `neutral-08` |
 | `--color-text-on-tint` | `neutral-10` | — |
+| `--color-text-decorative` | `neutral-08` | Baris TOC studi kasus (label + tautan) — 3.45:1, pengecualian ter-scope (lihat catatan kontras) |
 | `--color-border-subtle` | `neutral-04` | `neutral-10` |
 | `--color-border-strong` | `neutral-11` | `neutral-00` |
 | `--color-border-inverse` | `neutral-10` | — |
@@ -86,7 +87,9 @@ Figma punya **13 paint style netral** (`Neutral00`–`Neutral12`) plus 3 gradien
 
 Mockup Figma memakai `Neutral08` (`#8A8A8A`) untuk teks sekunder. Di atas putih itu hanya **3.45:1**, di bawah 4.5:1 yang diminta WCAG AA untuk teks badan — dan audit axe 2026-12-04 menemukan 100+ node teks gagal di Cazbox/DSAI karena satu token ini. Chrome web karena itu memakai `neutral-09` (`#6D6D6D`, **5.17:1**) untuk `--color-text-secondary`/`tertiary`, satu langkah lebih gelap dari mockup tapi tetap monokrom. Nilai Figma tetap dicatat sebagai `neutral-08`; primitive tidak diubah, hanya pemetaan semantiknya.
 
-Teks di atas permukaan ber-tint (`.cs-evidence__card` `#E1F0FF`, tooltip `#EEEEEE`) memakai `--color-text-on-tint` = `neutral-10` (`#4F4F4F`), karena `neutral-09` hanya mencapai 4.46:1 di sana. `--color-status-live` dinaikkan dari `#FF383B` (3.57:1) ke `#D92D20` (**4.83:1**). Aturan axe `color-contrast` kini **aktif** untuk lima route; setiap route wajib lolos tanpa pengecualian.
+**Satu pengecualian disetujui pemilik (10-12-2026): seluruh kolom TOC.** Atas permintaan pemilik ("pada toc di studycase, disamakan saja dari figma"), TOC studi kasus memakai warna Figma apa adanya: label `Table of Content` `neutral-06` (`#B9B9B9`, Cazbox) / `neutral-07` (`#A8A8A8`, DSAI), tautan tidak aktif `neutral-08` (`#8A8A8A`), tautan aktif `neutral-11`. Terukur: label 1.96:1 / 2.38:1, tautan 3.45:1 — semuanya di bawah 4.5:1. Ini satu-satunya bagian situs yang turun di bawah AA; eyebrow, label metadata, ringkasan, dan body tetap `--color-text-secondary` (5.17:1). `tests/e2e/support/contrast-exemption.ts` membuang hanya pelanggaran `color-contrast` yang elemennya cocok `.cs-toc__label` atau `.cs-toc__list a`; rule tetap aktif untuk seluruh halaman, dan `.cs-toc` tidak pernah berada di bawah `.theme-dark` sehingga token ini tidak butuh override tema.
+
+Teks di atas permukaan ber-tint (`.cs-evidence__card` `#E1F0FF`, tooltip `#EEEEEE`) memakai `--color-text-on-tint` = `neutral-10` (`#4F4F4F`), karena `neutral-09` hanya mencapai 4.46:1 di sana. `--color-status-live` dinaikkan dari `#FF383B` (3.57:1) ke `#D92D20` (**4.83:1**). Aturan axe `color-contrast` aktif untuk lima route dan tidak dinonaktifkan global; satu-satunya pengecualian adalah kolom TOC di atas, ter-scope ke dua selector.
 
 ### Aksen — hanya artwork
 

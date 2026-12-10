@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { filterExemptedViolations } from "./support/contrast-exemption";
 
 const routes = [
   "/",
@@ -23,6 +24,9 @@ for (const route of routes) {
 
     const results = await new AxeBuilder({ page }).analyze();
 
-    expect(results.violations).toEqual([]);
+    /* `color-contrast` stays enabled everywhere. The only node allowed to sit
+       below 4.5:1 is the case-study TOC caption, which keeps Figma's Neutral08
+       verbatim at the owner's request; see `support/contrast-exemption.ts`. */
+    expect(await filterExemptedViolations(page, results)).toEqual([]);
   });
 }

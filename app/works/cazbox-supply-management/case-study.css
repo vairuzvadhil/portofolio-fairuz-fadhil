@@ -11,6 +11,14 @@
 
 @import "../case-study.css";
 
+/* ------------------------------------------------------------------- toc -- */
+
+/* Figma Frame 23 (436:1351): the caption is Neutral06 here, where the DSAI
+   study paints it Neutral07. */
+.case-study--cazbox-supply-management {
+  --cs-toc-caption: var(--color-neutral-06);
+}
+
 /* ------------------------------------------------------------------ hero -- */
 
 /* The screenshot rises from the hero's bottom edge (gsap, scroll-motion.tsx).
