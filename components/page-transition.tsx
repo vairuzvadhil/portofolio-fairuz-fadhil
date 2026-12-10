@@ -68,6 +68,9 @@ export function PageTransition() {
   const pushTimer = useRef<number | undefined>(undefined);
   const safetyTimer = useRef<number | undefined>(undefined);
   const settleTimer = useRef<number | undefined>(undefined);
+  /* Whether a cover was raised for the current navigation, so only a curtain
+     that actually lifted announces `site:curtain-settled`. */
+  const liftedRef = useRef(false);
 
   const goToPhase = useCallback((next: Phase) => {
     phaseRef.current = next;
@@ -97,6 +100,7 @@ export function PageTransition() {
 
       hrefRef.current = href;
       pendingRef.current = true;
+      liftedRef.current = true;
       goToPhase("covering");
 
       // Push once the cover has painted. Reset Lenis first, then jump the native
@@ -134,11 +138,30 @@ export function PageTransition() {
     pendingRef.current = false;
     clearTimers();
     goToPhase("revealing");
-    settleTimer.current = window.setTimeout(
-      () => goToPhase("idle"),
-      REVEAL_MS,
-    );
+    settleTimer.current = window.setTimeout(() => goToPhase("idle"), REVEAL_MS);
   }, [pathname, clearTimers, goToPhase]);
+
+  // The curtain's phase is published on <html> so the destination page's
+  // entrance motion knows whether it is arriving behind an opaque cover. The
+  // hero rise must wait for `site:curtain-settled` instead of playing out
+  // behind the cover, where it is invisible (and where the parts that stagger
+  // in last never appear at all).
+  useEffect(() => {
+    const root = document.documentElement;
+
+    if (phase === "idle") {
+      delete root.dataset.curtain;
+    } else {
+      root.dataset.curtain = phase;
+    }
+
+    // The cover is fully transparent once the reveal ends; let any entrance
+    // that was waiting behind it start now.
+    if (phase === "idle" && liftedRef.current) {
+      liftedRef.current = false;
+      window.dispatchEvent(new Event("site:curtain-settled"));
+    }
+  }, [phase]);
 
   useEffect(() => clearTimers, [clearTimers]);
 

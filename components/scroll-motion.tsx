@@ -59,12 +59,15 @@ export function ScrollMotion() {
         window.addEventListener("site:menu-open", onMenuOpen);
         window.addEventListener("site:menu-close", onMenuClose);
 
+        // Releases the hero rise that is waiting for the curtain to lift.
+        let releaseRise: (() => void) | undefined;
+
         // The case-study hero artwork rises from the bottom edge of the hero
         // into place. DSAI owns a collage of parts; Cazbox owns a single framed
         // screenshot. Both share the same "emerge from below" motion: one
-        // `gsap.from` with no ScrollTrigger runs once per mount and hands
-        // control back to CSS; the reduced-motion guard means no-motion
-        // visitors always see the settled artwork.
+        // tween with no ScrollTrigger runs once per mount and hands control
+        // back to CSS; the reduced-motion guard means no-motion visitors always
+        // see the settled artwork.
         const heroMedia = document.querySelector<HTMLElement>(".cs-hero__media");
         const collage = document.querySelector<HTMLElement>(".cs-hero__collage");
 
@@ -78,17 +81,61 @@ export function ScrollMotion() {
             ? ".cs-hero__part"
             : ".cs-hero__media > img";
 
-          gsap.from(riseTargets, {
+          // The start pose: the artwork sits just below the hero's bottom edge
+          // and is fully transparent. `opacity` only — `autoAlpha` would also
+          // set `visibility: hidden`, which takes the artwork out of the
+          // accessibility tree while it waits.
+          const riseFrom = {
             y: (_index: number, target: HTMLElement) => {
               const rect = target.getBoundingClientRect();
               return originY - rect.top + 32;
             },
-            autoAlpha: 0,
+            opacity: 0,
+          };
+
+          const riseTo = {
+            y: 0,
+            opacity: 1,
             duration: 1.1,
-            ease: "power3.out",
+            ease: "power3.out" as const,
             stagger: 0.08,
             clearProps: "all",
-          });
+          };
+
+          gsap.set(riseTargets, riseFrom);
+
+          // `page-transition.tsx` raises the curtain before the router pushes
+          // the destination, so this effect runs while an opaque cover still
+          // fills the viewport. Playing the rise immediately spends most of it
+          // behind the cover: the artwork is already halfway up when the
+          // curtain lifts, and the parts that stagger in last are still
+          // invisible — the reported "only some of them appear, and not from
+          // below". On a direct load there is no cover, so it plays at once.
+          const covered = document.documentElement.dataset.curtain;
+
+          if (covered) {
+            // Hold the start pose on the covered stage, then play once the
+            // curtain has fully lifted so the entrance matches a refresh. The
+            // cover is opaque while we wait, so no visitor ever sees a blank
+            // hero; the timer releases the rise even if the event never lands.
+            let fallback = 0;
+            const play = () => {
+              window.clearTimeout(fallback);
+              window.removeEventListener("site:curtain-settled", play);
+              gsap.to(riseTargets, riseTo);
+            };
+            fallback = window.setTimeout(play, 2000);
+            window.addEventListener("site:curtain-settled", play);
+            releaseRise = () => {
+              window.clearTimeout(fallback);
+              window.removeEventListener("site:curtain-settled", play);
+              // The artwork must never stay invisible because the page went
+              // away mid-entrance.
+              gsap.set(riseTargets, { clearProps: "all" });
+            };
+          } else {
+            gsap.to(riseTargets, riseTo);
+          }
         }
 
         const hero = document.querySelector<HTMLElement>(".hero");
@@ -218,6 +265,7 @@ export function ScrollMotion() {
         return () => {
           window.removeEventListener("site:menu-open", onMenuOpen);
           window.removeEventListener("site:menu-close", onMenuClose);
+          releaseRise?.();
           gsap.ticker.remove(tick);
           if (activeLenis === lenis) {
             activeLenis = null;
