@@ -592,8 +592,9 @@ html.lenis body {
 
 /* No motion means no exit to scrub through, so the runway has nothing to
    reserve: the hero is simply one screen tall and About follows at once.
-   Without this the reader would scroll through a viewport of nothing. */
-@media (prefers-reduced-motion: reduce) {
+   Without this the reader would scroll through a viewport of nothing. Phones
+   are excluded — there the hero is already a flow, not a pinned runway. */
+@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
   .hero {
     height: 100svh;
   }
@@ -1245,55 +1246,82 @@ html.lenis body {
 }
 
 @media (max-width: 767px) {
-  /* Phones: same scatter, tighter columns. The copy keeps the auto band in the
-     middle and every plate keeps its own cell, alternating sides above and
-     below — never a single stacked column. */
+  /* Phones: the hero stops being a pinned canvas. The copy owns the first
+     screen and the plates follow below in a flow, so landing shows the headline
+     alone instead of six plates piled under it. Each plate is revealed as it
+     comes up (scroll-motion.tsx). The trailing padding is the beat after the
+     surface has turned white, before About arrives. */
+  .hero {
+    height: auto;
+    padding-bottom: 32svh;
+  }
+
+  .hero-stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+
   .hero-canvas {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    --hero-gap: 12px;
-    column-gap: var(--hero-gap);
-    padding-block: var(--layout-header-height) 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    padding-block: calc(var(--layout-header-height) + 24px) 0;
   }
 
   .hero-text {
     width: 100%;
-    padding-block: 8px;
+    padding-block: 24px 64px;
+  }
+
+  /* The collage leaves the grid: every plate keeps its Figma aspect ratio,
+     sized as a share of the column, alternating sides so the eye zig-zags down
+     the page. */
+  .hero-collage {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+    width: 100%;
+    /* Landing shows the copy alone: the first plate starts roughly a screen
+       below it, so the collage is discovered by scrolling, not dropped under
+       the headline. */
+    margin-top: 52svh;
+    padding-bottom: 64px;
+  }
+
+  .hero-photo {
+    margin-block: 0;
   }
 
   .hero-photo--a {
-    justify-self: start;
-    align-self: end;
-    margin-block: 0;
+    width: 64%;
+    margin-inline-end: auto;
   }
 
   .hero-photo--c {
-    justify-self: end;
-    align-self: start;
-    margin-block: 0;
+    width: 34%;
+    margin-inline-start: auto;
   }
 
   .hero-photo--b {
-    justify-self: start;
-    align-self: center;
-    margin-block: 0;
+    width: 46%;
+    margin-inline-end: auto;
   }
 
   .hero-photo--d {
-    justify-self: end;
-    align-self: start;
-    margin-block: 0;
+    width: 74%;
+    margin-inline-start: auto;
   }
 
   .hero-photo--e {
-    justify-self: center;
-    align-self: center;
-    margin-block: 0;
+    width: 66%;
+    margin-inline: auto;
   }
 
   .hero-photo--note {
-    justify-self: end;
-    align-self: end;
-    margin-block: 0;
+    width: 44%;
+    margin-inline-start: auto;
   }
 
   .about-grid {
@@ -1565,5 +1593,14 @@ html.lenis body {
   .hero-headline {
     font-size: var(--font-size-heading-3);
     line-height: var(--line-height-heading-3);
+  }
+}
+
+/* Phones under reduced motion: every plate is simply there, so the beat the
+   animation needs after the surface turns white is wasted scrolling. Declared
+   last so it wins over the phone block that sets the padding. */
+@media (prefers-reduced-motion: reduce) and (max-width: 767px) {
+  .hero {
+    padding-bottom: 0;
   }
 }
