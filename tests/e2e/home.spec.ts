@@ -273,7 +273,10 @@ test("plate 05 passes in front of the pinned copy as it leaves", async ({
     .toBe("plate");
 });
 
-test("hero copy stays pinned while the plates leave", async ({ page }) => {
+test("hero copy stays pinned while the plates leave", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/");
 
   const textTop = () =>
@@ -282,6 +285,15 @@ test("hero copy stays pinned while the plates leave", async ({ page }) => {
     );
 
   const atRest = await textTop();
+
+  if (isMobile) {
+    // The Figma phone frame (1510:2700) is one long column, so there is no
+    // pinned stage: the copy scrolls away while the plates take their turns.
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.5));
+    await page.waitForTimeout(200);
+    expect(await textTop()).toBeLessThan(atRest - 100);
+    return;
+  }
 
   // Scrolling through the pinned travel must not move the copy: it holds still
   // while the plates roll away around it.
@@ -295,8 +307,35 @@ test("hero copy stays pinned while the plates leave", async ({ page }) => {
   expect(Math.abs((await textTop()) - atRest)).toBeLessThanOrEqual(1);
 });
 
-test("hero collage clears before the surface turns white", async ({ page }) => {
+test("hero collage clears before the surface turns white", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/");
+
+  const background = () =>
+    page.evaluate(
+      () =>
+        getComputedStyle(document.querySelector(".hero") as Element)
+          .backgroundColor,
+    );
+
+  if (isMobile) {
+    /* On a phone the surface stays dark while the plates take their turns and
+       whitens only once the last one has left the top of the screen. */
+    const noteBottom = await page.evaluate(() => {
+      const note = document.querySelector(".hero-photo--note")!;
+      return note.getBoundingClientRect().bottom + window.scrollY;
+    });
+
+    await page.evaluate((y) => window.scrollTo(0, y), noteBottom - 160);
+    await page.waitForTimeout(400);
+    expect(await background()).not.toBe("rgb(255, 255, 255)");
+
+    await page.evaluate((y) => window.scrollTo(0, y), noteBottom + 320);
+    await expect.poll(background).toBe("rgb(255, 255, 255)");
+    return;
+  }
 
   const travel = await page.evaluate(() => {
     const hero = document.querySelector(".hero")!;
@@ -737,20 +776,37 @@ test("hero reaches its settled state with reduced motion", async ({ page }) => {
   expect(opacities.every((opacity) => opacity === 1)).toBe(true);
 });
 
-test("hero reserves no empty scroll when motion is off", async ({ page }) => {
+test("hero reserves no empty scroll when motion is off", async ({
+  page,
+  isMobile,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
 
   // The extra height only exists to give the exit something to scrub across.
   // With no exit, leaving it there would make the reader scroll through a
   // viewport of nothing before About arrives.
-  const geometry = await page.evaluate(() => ({
-    hero: document.querySelector(".hero")!.getBoundingClientRect().height,
-    viewport: window.innerHeight,
-    aboutTop: document
-      .querySelector(".about")!
-      .getBoundingClientRect().top + window.scrollY,
-  }));
+  const geometry = await page.evaluate(() => {
+    const plates = [...document.querySelectorAll(".hero-photo")];
+    return {
+      hero: document.querySelector(".hero")!.getBoundingClientRect().height,
+      viewport: window.innerHeight,
+      aboutTop:
+        document.querySelector(".about")!.getBoundingClientRect().top +
+        window.scrollY,
+      platesBottom: Math.max(
+        ...plates.map((el) => el.getBoundingClientRect().bottom + window.scrollY),
+      ),
+    };
+  });
+
+  if (isMobile) {
+    /* The phone hero is the Figma column, taller than one screen by design.
+       What must not remain is a viewport of empty scroll: About follows the
+       last plate with only the canvas padding between them. */
+    expect(geometry.aboutTop - geometry.platesBottom).toBeLessThanOrEqual(120);
+    return;
+  }
 
   expect(Math.abs(geometry.hero - geometry.viewport)).toBeLessThanOrEqual(1);
   expect(Math.abs(geometry.aboutTop - geometry.viewport)).toBeLessThanOrEqual(1);

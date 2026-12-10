@@ -4,9 +4,9 @@ Dokumen ini adalah snapshot kondisi repo saat ini. Sumber kebenaran produk dan I
 
 | Field | Nilai |
 | --- | --- |
-| Versi | 2.1.41 |
-| Terakhir diperbarui | 10 Desember 2026, 16:54 |
-| Sinkron dengan | `docs/prd.md` v1.1.41 |
+| Versi | 2.1.42 |
+| Terakhir diperbarui | 10 Desember 2026, 17:17 |
+| Sinkron dengan | `docs/prd.md` v1.1.42 |
 | Status | Living document |
 | Pemilik | Fairuz Fadhil |
 | Repo | `github.com:vairuzvadhil/portofolio-fairuz-fadhil` (remote ada; belum ada deploy) |
@@ -234,6 +234,7 @@ Format changelog:
 
 | Jam | Versi | Perubahan |
 | --- | --- | --- |
+| `10-12-26, 17:17` | 2.1.42 | **Hero mobile mengikuti frame Figma 1510:2700, garis dihapus.** Tanpa garis kolom; tata letak 440x1517 dipetakan ke alur: 03 kanan, 01 kiri, teks, 04 kanan, 02 kiri, 05 tengah, catatan kanan (lebar 12.8/29.1/29.3/23.2/29.3/22.2% kolom, ritme 48/8/50/43/95/161). Animasi sama seperti desktop (naik lalu memudar) tapi tiap plat dapat giliran saat melintas (`scrub: 1`); plat yang terlihat saat load mulai diam. Tinggi hero 1434 px di 390, 0 overflow, 0 tumpang tindih. Gate: `lint`/`typecheck`/`build` bersih, `test:e2e` **251 lulus** (19 skip). |
 | `10-12-26, 16:54` | 2.1.41 | **Hero mobile: track tiga kolom ala referensi, scrub diperlambat.** Usulan plate-di-bawah dibatalkan (revert `d9f4366`); pin 100svh dipertahankan, hanya penempatan dan kecepatan yang diubah. Sebelumnya empat plate berdesakan di bawah teks (b 565, d 505, e 676, note 745), dua di antaranya merentang dua baris. Kini `grid-template-rows: 1fr auto 1fr 1fr` + area `"a a c"/"t t t"/"b . d"/"e . n"`, dua garis pemisah kolom lewat `::before/::after` dengan `--color-border-inverse`. `a` dipusatkan di atas headline. Kecepatan: `.hero` ponsel 180svh menjadi 230svh, jarak scrub 675 px menjadi **1097 px** (+62%). 0 pasangan plate bertumpuk. Gate: `lint`/`typecheck`/`build` bersih, `test:e2e` **251 lulus** (19 skip). |
 | `25-11-26, 13:00` | 1.2.0 | … |
 

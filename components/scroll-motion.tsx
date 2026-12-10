@@ -71,6 +71,9 @@ export function ScrollMotion() {
         // Releases the hero rise that is waiting for the curtain to lift.
         let releaseRise: (() => void) | undefined;
 
+        // Tears down the hero scroll motion for the current layout.
+        let releaseHero: (() => void) | undefined;
+
         // The case-study hero artwork rises from the bottom edge of the hero
         // into place. DSAI owns a collage of parts; Cazbox owns a single framed
         // screenshot. Both share the same "emerge from below" motion: one
@@ -195,98 +198,164 @@ export function ScrollMotion() {
         const hero = document.querySelector<HTMLElement>(".hero");
 
         if (hero) {
-          const canvas = hero.querySelector<HTMLElement>(".hero-canvas");
-
-          /* Resolve a design token to its computed value, so the timeline never
+          /* Resolve a design token to its computed value, so the motion never
              hard-codes a colour. */
           const token = (name: string) =>
             getComputedStyle(document.documentElement)
               .getPropertyValue(name)
               .trim();
 
-          /* The plates are painted immediately (no hidden pre-state), so the
-             collage is visible the moment the page loads. The timeline only
-             takes them away as the page scrolls. */
-          const transition = gsap.timeline({
-            scrollTrigger: {
-              trigger: hero,
-              start: "top top",
-              // The stage is sticky for exactly (hero height − one viewport), so
-              // the exit plays out over the pinned screen and finishes the
-              // moment the stage unpins into About. Any longer and the second
-              // half of the animation would run while the hero is already
-              // sliding off screen. On a short phone the hero flows instead of
-              // pinning, so the distance can be near zero — clamp it so the
-              // trigger always has a real range to scrub across.
-              end: () =>
-                `+=${Math.max(hero.offsetHeight - window.innerHeight, window.innerHeight * 0.5)}`,
-              // 1:1 with the (Lenis-smoothed) scroll so the exit can never lag
-              // behind the scroll position at any speed.
-              scrub: true,
-            },
+          /* The surface turns white and the copy inverts with it. */
+          const paintWhite = (
+            timeline: ReturnType<typeof gsap.timeline>,
+            at: number,
+          ) => {
+            timeline
+              .to(
+                hero,
+                {
+                  backgroundColor: token("--color-neutral-00"),
+                  ease: "sine.inOut",
+                  duration: 0.25,
+                },
+                at,
+              )
+              .to(
+                [".hero-eyebrow", ".hero-headline"],
+                {
+                  color: token("--color-neutral-11"),
+                  ease: "sine.inOut",
+                  duration: 0.25,
+                },
+                at,
+              )
+              .to(
+                ".hero-cta",
+                {
+                  backgroundColor: token("--color-neutral-12"),
+                  color: token("--color-neutral-00"),
+                  ease: "sine.inOut",
+                  duration: 0.25,
+                },
+                at,
+              )
+              .to(
+                ".hero-fade",
+                { opacity: 1, ease: "sine.inOut", duration: 0.25 },
+                at,
+              );
+          };
+
+          /* The hero reads two ways. The Figma phone frame (1510:2700) is one
+             long column, so on a phone each plate is revealed as it comes up —
+             a long, soft ease that never snaps past, and only what the reader is
+             looking at moves. From 768px up the stage pins and the plates roll
+             away from the copy. */
+          const heroMm = gsap.matchMedia();
+
+          heroMm.add("(max-width: 767px)", () => {
+            /* Same motion language as the wide layout — every plate travels up
+               and fades. The phone frame (1510:2700) is one long column, so a
+               plate plays its turn as it crosses the screen rather than every
+               plate leaving a pinned stage at once. */
+            gsap.utils.toArray<HTMLElement>(".hero-photo").forEach((plate) => {
+              /* A plate already on screen when the page lands must start
+                 settled: only its exit is scrubbed. A plate further down rises
+                 in first, then leaves. */
+              const onFirstScreen =
+                plate.getBoundingClientRect().top < window.innerHeight;
+
+              const turn = gsap.timeline({
+                scrollTrigger: {
+                  trigger: plate,
+                  start: onFirstScreen ? "top top" : "top 92%",
+                  end: onFirstScreen
+                    ? () => `+=${plate.offsetHeight + 220}`
+                    : "bottom top",
+                  scrub: 1,
+                },
+              });
+
+              if (!onFirstScreen) {
+                turn.fromTo(
+                  plate,
+                  { y: 64, opacity: 0 },
+                  { y: 0, opacity: 1, ease: "none", duration: 0.35 },
+                );
+              }
+
+              turn.to(plate, { y: -140, opacity: 0, ease: "none", duration: 0.65 });
+            });
+
+            /* The surface whitens once the last plate has left, then the
+               canvas's own bottom padding gives a beat before About. */
+            const lastPlate = hero.querySelector<HTMLElement>(
+              ".hero-photo--note",
+            );
+
+            const flip = gsap.timeline({
+              scrollTrigger: {
+                trigger: lastPlate ?? hero,
+                start: "bottom top",
+                end: 240,
+                scrub: 0.6,
+              },
+            });
+
+            paintWhite(flip, 0);
           });
 
-          // Exit: each plate rises past the stage top, one after another in
-          // reading order. The tween targets the plate, not the image, so each
-          // number rolls away with its photo. The stagger is wide enough that
-          // the plates leave one by one rather than in a single blur.
-          transition.to(
-            ".hero-photo",
-            {
-              y: (_index: number, target: HTMLElement) => {
-                const plate = target.getBoundingClientRect();
-                const frame = canvas?.getBoundingClientRect();
-                const origin = frame ? frame.top : 0;
-                return -(plate.top - origin + plate.height + 80);
-              },
-              opacity: 0,
-              ease: "none",
-              duration: 0.26,
-              stagger: 0.1,
-              from: "start",
-            },
-            0.04,
-          );
+          heroMm.add("(min-width: 768px)", () => {
+            const canvas = hero.querySelector<HTMLElement>(".hero-canvas");
 
-          // Only once every plate has left — with a clear gap behind the last
-          // one — does the surface turn white and the copy invert with it. The
-          // copy is pinned, so it never leaves the screen: it changes colour
-          // instead, which is the transition the reference plays. Without the
-          // flip the white text would be sitting on the white surface.
-          transition
-            .to(
-              hero,
-              {
-                backgroundColor: token("--color-neutral-00"),
-                ease: "sine.inOut",
-                duration: 0.25,
+            /* The plates are painted immediately (no hidden pre-state), so the
+               collage is visible the moment the page loads. The timeline only
+               takes them away as the page scrolls. */
+            const transition = gsap.timeline({
+              scrollTrigger: {
+                trigger: hero,
+                start: "top top",
+                // The stage is sticky for exactly (hero height − one viewport),
+                // so the exit plays out over the pinned screen and finishes the
+                // moment the stage unpins into About. On a short viewport the
+                // distance can be near zero — clamp it so the trigger always has
+                // a real range to scrub across.
+                end: () =>
+                  `+=${Math.max(hero.offsetHeight - window.innerHeight, window.innerHeight * 0.5)}`,
+                // 1:1 with the (Lenis-smoothed) scroll so the exit can never lag
+                // behind the scroll position at any speed.
+                scrub: true,
               },
-              0.95,
-            )
-            .to(
-              [".hero-eyebrow", ".hero-headline"],
+            });
+
+            // Exit: each plate rises past the stage top, one after another in
+            // reading order. The tween targets the plate, not the image, so each
+            // number rolls away with its photo. The stagger is wide enough that
+            // the plates leave one by one rather than in a single blur.
+            transition.to(
+              ".hero-photo",
               {
-                color: token("--color-neutral-11"),
-                ease: "sine.inOut",
-                duration: 0.25,
+                y: (_index: number, target: HTMLElement) => {
+                  const plate = target.getBoundingClientRect();
+                  const frame = canvas?.getBoundingClientRect();
+                  const origin = frame ? frame.top : 0;
+                  return -(plate.top - origin + plate.height + 80);
+                },
+                opacity: 0,
+                ease: "none",
+                duration: 0.26,
+                stagger: 0.1,
+                from: "start",
               },
-              0.95,
-            )
-            .to(
-              ".hero-cta",
-              {
-                backgroundColor: token("--color-neutral-12"),
-                color: token("--color-neutral-00"),
-                ease: "sine.inOut",
-                duration: 0.25,
-              },
-              0.95,
-            )
-            .to(
-              ".hero-fade",
-              { opacity: 1, ease: "sine.inOut", duration: 0.25 },
-              0.95,
+              0.04,
             );
+
+            // Only once every plate has left — with a clear gap behind the last
+            // one — does the surface turn white and the copy invert with it.
+            paintWhite(transition, 0.95);
+          });
+
+          releaseHero = () => heroMm.revert();
         }
 
         const about = document.querySelector<HTMLElement>(".about");
@@ -320,6 +389,7 @@ export function ScrollMotion() {
           window.removeEventListener("site:menu-open", onMenuOpen);
           window.removeEventListener("site:menu-close", onMenuClose);
           releaseRise?.();
+          releaseHero?.();
           gsap.ticker.remove(tick);
           if (activeLenis === lenis) {
             activeLenis = null;
