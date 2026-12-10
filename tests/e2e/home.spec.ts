@@ -244,50 +244,36 @@ test("plate 05 passes in front of the pinned copy as it leaves", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
-  /* 05 sits below the copy and is the only plate that rises through the copy
-     band on its way out. Rather than pin the exact scrub fraction (the timeline
-     gained a hold at the end, so every fraction moved), walk the pinned travel
-     and require the overlap to happen somewhere: at some scroll position the
-     plate must be the topmost layer at the copy's centre. */
-  const overlap = await page.evaluate(async () => {
+  // 05 sits below the copy and is the only plate that rises through the copy
+  // band on its way out. Park where it overlaps the headline, then sample the
+  // copy's centre: the plate — not the text — must be the topmost layer there.
+  await page.evaluate(() => {
     const hero = document.querySelector(".hero")!;
     const travel = hero.getBoundingClientRect().height - window.innerHeight;
-    const plate = document.querySelector('[data-hero-plate="e"]')!;
-    const text = document.querySelector(".hero-text")!;
-
-    const twoFrames = () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      );
-
-    for (let fraction = 0.2; fraction <= 0.8; fraction += 0.02) {
-      window.scrollTo(0, travel * fraction);
-      await twoFrames();
-
-      const box = plate.getBoundingClientRect();
-      const band = text.getBoundingClientRect();
-      const topmost = document
-        .elementFromPoint(box.left + box.width / 2, band.top + band.height / 2)
-        ?.closest("[data-hero-plate]");
-
-      if (topmost?.getAttribute("data-hero-plate") === "e") {
-        return Number(fraction.toFixed(2));
-      }
-    }
-
-    return null;
+    window.scrollTo(0, travel * 0.44);
   });
 
-  expect(
-    overlap,
-    "plate 05 must cross the copy band while the hero is pinned",
-  ).not.toBeNull();
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const plate = document
+            .querySelector('[data-hero-plate="e"]')!
+            .getBoundingClientRect();
+          const text = document.querySelector(".hero-text")!;
+          const box = text.getBoundingClientRect();
+          const x = plate.left + plate.width / 2;
+          const y = box.top + box.height / 2;
+          return document.elementFromPoint(x, y)?.closest("[data-hero-plate]")
+            ? "plate"
+            : "copy";
+        }),
+      { timeout: 4000 },
+    )
+    .toBe("plate");
 });
 
-test("hero copy stays pinned while the plates leave", async ({
-  page,
-  isMobile,
-}) => {
+test("hero copy stays pinned while the plates leave", async ({ page }) => {
   await page.goto("/");
 
   const textTop = () =>
@@ -296,15 +282,6 @@ test("hero copy stays pinned while the plates leave", async ({
     );
 
   const atRest = await textTop();
-
-  if (isMobile) {
-    // A phone has no pinned stage: the copy belongs to the flow and scrolls
-    // away while the plates are revealed below it.
-    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.5));
-    await page.waitForTimeout(200);
-    expect(await textTop()).toBeLessThan(atRest - 100);
-    return;
-  }
 
   // Scrolling through the pinned travel must not move the copy: it holds still
   // while the plates roll away around it.
@@ -318,36 +295,8 @@ test("hero copy stays pinned while the plates leave", async ({
   expect(Math.abs((await textTop()) - atRest)).toBeLessThanOrEqual(1);
 });
 
-test("hero collage clears before the surface turns white", async ({
-  page,
-  isMobile,
-}) => {
+test("hero collage clears before the surface turns white", async ({ page }) => {
   await page.goto("/");
-
-  const background = () =>
-    page.evaluate(
-      () =>
-        getComputedStyle(document.querySelector(".hero") as Element)
-          .backgroundColor,
-    );
-
-  if (isMobile) {
-    /* A phone reveals the plates instead of rolling them away, so nothing fades
-       out — the surface whitens only once the last plate has left the top of the
-       screen, and the hero's trailing padding then holds it before About. */
-    const noteBottom = await page.evaluate(() => {
-      const note = document.querySelector(".hero-photo--note")!;
-      return note.getBoundingClientRect().bottom + window.scrollY;
-    });
-
-    await page.evaluate((y) => window.scrollTo(0, y), noteBottom - 120);
-    await page.waitForTimeout(300);
-    expect(await background()).not.toBe("rgb(255, 255, 255)");
-
-    await page.evaluate((y) => window.scrollTo(0, y), noteBottom + 260);
-    await expect.poll(background).toBe("rgb(255, 255, 255)");
-    return;
-  }
 
   const travel = await page.evaluate(() => {
     const hero = document.querySelector(".hero")!;
@@ -492,47 +441,31 @@ test("hero scales every plate from one unit, so Figma's size order survives", as
       scale: widths[id as keyof typeof widths] / figma,
     }));
 
-    // One shared unit: every plate resolves to the same scale within 2%. Phones
-    // are exempt — below 768px the plates are a flow under the copy, sized as
-    // shares of the column rather than multiples of one unit.
-    if (viewport.width >= 768) {
-      for (const { id, scale } of scales) {
-        expect(
-          Math.abs(scale - scales[0].scale) / scales[0].scale,
-          `at ${viewport.width}px plate ${id} uses a different scale than plate a`,
-        ).toBeLessThan(0.02);
-      }
-
-      // Never larger than Figma, and always a usable size.
-      expect(scales[0].scale).toBeLessThanOrEqual(1.01);
-      expect(scales[0].scale).toBeGreaterThan(0.2);
-      unitScale[viewport.width] = scales[0].scale;
+    // One shared unit: every plate resolves to the same scale within 2%.
+    for (const { id, scale } of scales) {
+      expect(
+        Math.abs(scale - scales[0].scale) / scales[0].scale,
+        `at ${viewport.width}px plate ${id} uses a different scale than plate a`,
+      ).toBeLessThan(0.02);
     }
 
-    // The file's order holds everywhere: 04 and 05 are the widest, 03 the
-    // narrowest.
+    // Never larger than Figma, and always a usable size.
+    expect(scales[0].scale).toBeLessThanOrEqual(1.01);
+    expect(scales[0].scale).toBeGreaterThan(0.2);
+    unitScale[viewport.width] = scales[0].scale;
+
+    // The file's order holds: 04 and 05 are the widest, 03 the narrowest.
     expect(widths.d).toBeGreaterThan(widths.a);
     expect(widths.e).toBeGreaterThan(widths.a);
     expect(widths.a).toBeGreaterThan(widths.b);
     expect(widths.b).toBeGreaterThan(widths.c);
   }
 
-  // A phone landing shows the copy alone: the collage starts below the fold so
-  // the plates are discovered by scrolling instead of piled under the headline.
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-
-  const platesOnFirstScreen = await page.evaluate(() =>
-    [...document.querySelectorAll(".hero-photo")]
-      .filter((el) => el.getBoundingClientRect().top < window.innerHeight)
-      .map((el) => el.getAttribute("data-hero-plate")),
-  );
-  expect(platesOnFirstScreen).toEqual([]);
-
-  // The unit still does the work above the phone breakpoint: a narrow desktop
-  // must be visibly smaller than a wide one.
-  expect(unitScale[1024]).toBeLessThan(unitScale[1440]);
+  // The unit actually does the work: a narrow viewport must be visibly smaller
+  // than a wide one. Without a shared shrinking unit every plate would sit at
+  // its full Figma size — scale 1 everywhere — and this fails.
+  expect(unitScale[320]).toBeLessThan(unitScale[1440] * 0.8);
+  expect(unitScale[390]).toBeLessThan(unitScale[1440] * 0.85);
 });
 
 test("hero plate size does not step across the 1024 boundary", async ({
@@ -804,37 +737,20 @@ test("hero reaches its settled state with reduced motion", async ({ page }) => {
   expect(opacities.every((opacity) => opacity === 1)).toBe(true);
 });
 
-test("hero reserves no empty scroll when motion is off", async ({
-  page,
-  isMobile,
-}) => {
+test("hero reserves no empty scroll when motion is off", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
 
   // The extra height only exists to give the exit something to scrub across.
   // With no exit, leaving it there would make the reader scroll through a
   // viewport of nothing before About arrives.
-  const geometry = await page.evaluate(() => {
-    const plates = [...document.querySelectorAll(".hero-photo")];
-    return {
-      hero: document.querySelector(".hero")!.getBoundingClientRect().height,
-      viewport: window.innerHeight,
-      aboutTop:
-        document.querySelector(".about")!.getBoundingClientRect().top +
-        window.scrollY,
-      platesBottom: Math.max(
-        ...plates.map((el) => el.getBoundingClientRect().bottom + window.scrollY),
-      ),
-    };
-  });
-
-  if (isMobile) {
-    /* The phone hero is a flow, so it is taller than one screen by design. What
-       must not remain is the animation's trailing beat: About follows the last
-       plate with only the collage's own padding between them. */
-    expect(geometry.aboutTop - geometry.platesBottom).toBeLessThanOrEqual(96);
-    return;
-  }
+  const geometry = await page.evaluate(() => ({
+    hero: document.querySelector(".hero")!.getBoundingClientRect().height,
+    viewport: window.innerHeight,
+    aboutTop: document
+      .querySelector(".about")!
+      .getBoundingClientRect().top + window.scrollY,
+  }));
 
   expect(Math.abs(geometry.hero - geometry.viewport)).toBeLessThanOrEqual(1);
   expect(Math.abs(geometry.aboutTop - geometry.viewport)).toBeLessThanOrEqual(1);
