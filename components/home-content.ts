@@ -77,7 +77,7 @@ export const homeContent = {
   },
   about: {
     lead:
-      "Product Designer who believes meaningful products begin with curiosity—before searching for answers in the data.",
+      "Product Designer who believes meaningful products begin with curiosity, before searching for answers in the data.",
     body: "With 2 years of experience across B2B SaaS, eCommerce, and content-driven products. Currently designing enterprise products at Metra-Net (Telkom Group). Previously contributed to building AI-ready Design Systems at Hukomonline.",
     cta: { label: "More About Me", href: "/about" },
     portrait: {
