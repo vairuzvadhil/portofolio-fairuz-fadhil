@@ -174,6 +174,87 @@ test("the hero stays visible when the entrance never gets a curtain signal", asy
     .toBe(true);
 });
 
+test("the cazbox hero rise waits for its artwork on a cold load", async ({
+  page,
+}) => {
+  /* A direct visit asks the image optimizer for a freshly built file, which can
+     take a second or two. The rise used to start on mount and finish while that
+     file was still in flight, so a visitor saw an empty hero and then the
+     artwork popping in already settled — reported as "no rise when I go
+     straight to the page, but a refresh plays it", the refresh having the
+     optimised image cached. */
+  await page.route("**/_next/image*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+
+  await page.goto("/works/cazbox-supply-management", { waitUntil: "commit" });
+
+  const poseWhenArtworkLanded = await page.evaluate(
+    () =>
+      new Promise<{ opacity: number; y: number } | null>((resolve) => {
+        const deadline = performance.now() + 12_000;
+        let posed = false;
+
+        const read = (image: HTMLImageElement) => {
+          const style = getComputedStyle(image);
+          return {
+            opacity: Number(style.opacity),
+            y:
+              style.transform === "none"
+                ? 0
+                : Math.round(new DOMMatrixReadOnly(style.transform).m42),
+          };
+        };
+
+        const tick = () => {
+          const image = document.querySelector<HTMLImageElement>(
+            ".cs-hero__media > img",
+          );
+
+          if (image) {
+            const pose = read(image);
+
+            /* Wait for the start pose to be in place first, so the reading
+               below is "what the visitor sees the instant the artwork can be
+               painted", not a frame from before the entrance was set up. */
+            if (!posed && pose.opacity <= 0.05 && pose.y > 200) {
+              posed = true;
+            }
+
+            if (posed && image.complete && image.naturalWidth > 0) {
+              resolve(read(image));
+              return;
+            }
+          }
+
+          if (performance.now() > deadline) {
+            resolve(null);
+            return;
+          }
+
+          requestAnimationFrame(tick);
+        };
+
+        tick();
+      }),
+  );
+
+  /* Without the gate the tween has already finished by the time the optimised
+     file lands: the artwork would read as settled here, which is exactly the
+     "no animation on a direct visit" report. */
+  expect(poseWhenArtworkLanded).not.toBeNull();
+  expect(poseWhenArtworkLanded!.opacity).toBeLessThanOrEqual(0.05);
+  expect(poseWhenArtworkLanded!.y).toBeGreaterThan(200);
+
+  // It then settles in place, with the inline styles handed back to CSS.
+  const hero = page.locator(".cs-hero__media > img");
+  await expect.poll(() => hero.evaluate((n) => getComputedStyle(n).opacity)).toBe("1");
+  await expect
+    .poll(() => hero.evaluate((n) => getComputedStyle(n).transform))
+    .toBe("none");
+});
+
 test("reduced motion leaves the hero artwork in place with no entrance", async ({
   page,
 }) => {

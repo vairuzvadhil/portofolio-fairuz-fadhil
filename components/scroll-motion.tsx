@@ -6,6 +6,15 @@ import type Lenis from "lenis";
 /* Artwork inside each work card drifts a few pixels against the scroll. */
 const WORKS_ART_DRIFT = 2.5;
 
+/* The hero rise waits for its artwork to be paintable before it plays. A cold
+   load asks the image optimizer for a freshly built file, which can take a
+   second or two, so this cap keeps a slow or broken asset from parking the
+   hero at opacity 0 for good. */
+const ART_READY_MS = 2500;
+
+/* The curtain announces its lift; this is only the net for a missed event. */
+const CURTAIN_FALLBACK_MS = 2000;
+
 /* The live smooth-scroll instance. A route change needs to stop its inertia and
    zero it before the new page mounts, or the old page's momentum is written back
    over the new page's top (see page-transition.tsx). One page owns one instance
@@ -104,37 +113,82 @@ export function ScrollMotion() {
 
           gsap.set(riseTargets, riseFrom);
 
-          // `page-transition.tsx` raises the curtain before the router pushes
-          // the destination, so this effect runs while an opaque cover still
-          // fills the viewport. Playing the rise immediately spends most of it
-          // behind the cover: the artwork is already halfway up when the
-          // curtain lifts, and the parts that stagger in last are still
-          // invisible — the reported "only some of them appear, and not from
-          // below". On a direct load there is no cover, so it plays at once.
-          const covered = document.documentElement.dataset.curtain;
+          /* Two gates hold the start pose until the entrance would actually be
+             seen.
+           *
+           * 1. The artwork must be paintable. A cold load asks the image
+           *    optimizer for a freshly built file, which can take a second or
+           *    two; a tween running in the meantime animates an empty box and
+           *    the artwork then pops in already settled. That is the reported
+           *    "no rise when I go straight to the page, but a refresh plays
+           *    it" — the refresh has the optimised image cached.
+           * 2. On a client navigation the curtain must have lifted, or the
+           *    entrance spends itself behind an opaque cover.
+           *
+           * Both waits are capped so the hero can never stay invisible. */
+          const artwork = [
+            ...document.querySelectorAll<HTMLElement>(riseTargets),
+          ]
+            .flatMap((node) =>
+              node instanceof HTMLImageElement
+                ? [node]
+                : [...node.querySelectorAll("img")],
+            )
+            .filter(
+              (node): node is HTMLImageElement =>
+                node instanceof HTMLImageElement,
+            );
 
-          if (covered) {
-            // Hold the start pose on the covered stage, then play once the
-            // curtain has fully lifted so the entrance matches a refresh. The
-            // cover is opaque while we wait, so no visitor ever sees a blank
-            // hero; the timer releases the rise even if the event never lands.
-            let fallback = 0;
-            const play = () => {
-              window.clearTimeout(fallback);
-              window.removeEventListener("site:curtain-settled", play);
-              gsap.to(riseTargets, riseTo);
-            };
-            fallback = window.setTimeout(play, 2000);
-            window.addEventListener("site:curtain-settled", play);
-            releaseRise = () => {
-              window.clearTimeout(fallback);
-              window.removeEventListener("site:curtain-settled", play);
-              // The artwork must never stay invisible because the page went
-              // away mid-entrance.
-              gsap.set(riseTargets, { clearProps: "all" });
-            };
-          } else {
+          let cancelled = false;
+          let painted = artwork.length === 0;
+          let lifted = !document.documentElement.dataset.curtain;
+          let paintTimer = 0;
+          let curtainTimer = 0;
+
+          const play = () => {
+            window.clearTimeout(paintTimer);
+            window.clearTimeout(curtainTimer);
+            window.removeEventListener("site:curtain-settled", onSettled);
             gsap.to(riseTargets, riseTo);
+          };
+
+          const maybePlay = () => {
+            if (cancelled || !painted || !lifted) return;
+            play();
+          };
+
+          function onSettled() {
+            lifted = true;
+            maybePlay();
+          }
+
+          // The artwork must never stay invisible because the page went away
+          // mid-entrance.
+          releaseRise = () => {
+            cancelled = true;
+            window.clearTimeout(paintTimer);
+            window.clearTimeout(curtainTimer);
+            window.removeEventListener("site:curtain-settled", onSettled);
+            gsap.set(riseTargets, { clearProps: "all" });
+          };
+
+          Promise.all(
+            artwork.map((image) => image.decode().catch(() => undefined)),
+          ).then(() => {
+            painted = true;
+            maybePlay();
+          });
+
+          paintTimer = window.setTimeout(() => {
+            painted = true;
+            maybePlay();
+          }, ART_READY_MS);
+
+          if (lifted) {
+            maybePlay();
+          } else {
+            curtainTimer = window.setTimeout(onSettled, CURTAIN_FALLBACK_MS);
+            window.addEventListener("site:curtain-settled", onSettled);
           }
         }
 
