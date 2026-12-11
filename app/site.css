@@ -1266,14 +1266,30 @@ html.lenis body {
     flex-direction: column;
     align-items: flex-start;
     height: auto;
-    padding-block: calc(var(--layout-header-height) + 16px) 96px;
+    /* After the last plate has scrolled away the hero keeps a runway of empty
+       space, so the white transition plays while only the copy is on screen.
+       It is a min-height rather than padding: a sticky box is constrained by
+       its parent's *content* box, and padding would not extend that. */
+    /* The plates start just under the navbar, as in the mockup — no empty band
+       above them. */
+    padding-block: calc(var(--layout-header-height) + 24px) 96px;
+    min-height: 330svh;
   }
 
+  /* The copy is pinned under the navbar — headline, eyebrow and CTA hold still
+     while the plates scroll past them, and they are still on screen for the
+     white transition at the end of the section. */
   .hero-text {
     order: 0;
     width: 100%;
-    margin-block-start: 48px;
+    margin-block-start: -16px;
     padding-block: 0;
+    position: sticky;
+    /* Centred: the copy block is 304px tall, so its top sits half that above
+       the middle of the screen. The negative margin above makes the natural
+       position identical to the pinned one, so it never drifts on the way in. */
+    top: calc(50svh - 140px);
+    z-index: 3;
   }
 
   .hero-photo {
@@ -1592,5 +1608,13 @@ html.lenis body {
   .hero-headline {
     font-size: var(--font-size-heading-3);
     line-height: var(--line-height-heading-3);
+  }
+}
+
+/* No motion, no transition to wait for: without the plates travelling there is
+   no reason to leave the hero's trailing runway behind. */
+@media (prefers-reduced-motion: reduce) and (max-width: 767px) {
+  .hero-canvas {
+    min-height: auto;
   }
 }

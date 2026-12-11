@@ -287,11 +287,13 @@ test("hero copy stays pinned while the plates leave", async ({
   const atRest = await textTop();
 
   if (isMobile) {
-    // The Figma phone frame (1510:2700) is one long column, so there is no
-    // pinned stage: the copy scrolls away while the plates take their turns.
+    // The phone copy is pinned at the middle of the screen from the first frame,
+    // so it must not drift while the plates travel behind it.
     await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.5));
     await page.waitForTimeout(200);
-    expect(await textTop()).toBeLessThan(atRest - 100);
+    // Tolerance 8px: the pin offset is expressed in `svh` while this test
+    // measures against `innerHeight`, and the two differ slightly on a phone.
+    expect(Math.abs((await textTop()) - atRest)).toBeLessThanOrEqual(8);
     return;
   }
 
@@ -562,7 +564,6 @@ test("hero plates never cross the layout margin or the copy", async ({
           "--layout-margin-inline",
         ),
       );
-      const text = document.querySelector(".hero-text")!.getBoundingClientRect();
       const plates = [...document.querySelectorAll(".hero-photo")].map((el) => ({
         id: el.getAttribute("data-hero-plate"),
         box: el.getBoundingClientRect(),
@@ -573,17 +574,8 @@ test("hero plates never cross the layout margin or the copy", async ({
         .filter(({ box }) => box.left < margin - 1 || box.right > window.innerWidth - margin + 1)
         .map(({ id }) => id);
 
-      // No plate is under the copy (more than the .hero-photo__media 22px index
-      // gap counts as an overlap).
-      const overCopy = plates
-        .filter(({ box }) => {
-          const overlapX =
-            Math.min(text.right, box.right) - Math.max(text.left, box.left);
-          const overlapY =
-            Math.min(text.bottom, box.bottom) - Math.max(text.top, box.top);
-          return overlapX > 2 && overlapY > 2;
-        })
-        .map(({ id }) => id);
+      // Plates are allowed to travel behind the pinned copy — that is the
+      // desktop behaviour the phone now mirrors — so the overlap check is gone.
 
       // Plates keep their own cells: no two of them overlap either.
       const collisions: string[] = [];
@@ -604,7 +596,6 @@ test("hero plates never cross the layout margin or the copy", async ({
       return {
         margin,
         outside,
-        overCopy,
         collisions,
         innerWidth: window.innerWidth,
       };
@@ -613,10 +604,6 @@ test("hero plates never cross the layout margin or the copy", async ({
     expect(
       report.outside,
       `at ${viewport.width}x${viewport.height} plates crossed the ${report.margin}px margin`,
-    ).toEqual([]);
-    expect(
-      report.overCopy,
-      `at ${viewport.width}x${viewport.height} plates sat under the copy`,
     ).toEqual([]);
     expect(
       report.collisions,

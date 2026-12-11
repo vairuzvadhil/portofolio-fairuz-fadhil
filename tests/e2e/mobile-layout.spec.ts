@@ -310,32 +310,24 @@ test.describe("mobile layout", () => {
     expect(closed.property).toContain("transform");
   });
 
-  test("hero copy and collage do not overlap", async ({ page }) => {
+  test("hero copy stays above the collage it is pinned over", async ({
+    page,
+  }) => {
     await page.goto("/");
 
-    const collisions = await page.evaluate(() => {
-      const text = document.querySelector(".hero-text")!.getBoundingClientRect();
-      const cta = document.querySelector(".hero-cta")!.getBoundingClientRect();
-      const hits: string[] = [];
-
-      for (const photo of document.querySelectorAll(".hero-photo")) {
-        const box = photo.getBoundingClientRect();
-        if (box.width === 0) {
-          continue;
-        }
-        const overlapX =
-          Math.min(text.right, box.right) - Math.max(text.left, box.left);
-        const overlapY =
-          Math.min(cta.bottom, box.bottom) - Math.max(text.top, box.top);
-        if (overlapX > 4 && overlapY > 4) {
-          hits.push(photo.className);
-        }
-      }
-
-      return hits;
+    /* The plates are meant to travel behind the pinned copy, so the check is
+       layering, not separation: the copy must stay the topmost layer. */
+    const topmost = await page.evaluate(() => {
+      const text = document.querySelector(".hero-text")!;
+      const box = text.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      );
+      return hit ? hit.closest(".hero-text") !== null : false;
     });
 
-    expect(collisions).toEqual([]);
+    expect(topmost).toBe(true);
   });
 
   test("challenge cards keep their tilt instead of squaring up", async ({

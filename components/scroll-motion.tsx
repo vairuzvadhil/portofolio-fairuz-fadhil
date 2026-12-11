@@ -258,7 +258,16 @@ export function ScrollMotion() {
                and fades. The phone frame (1510:2700) is one long column, so a
                plate plays its turn as it crosses the screen rather than every
                plate leaving a pinned stage at once. */
-            gsap.utils.toArray<HTMLElement>(".hero-photo").forEach((plate) => {
+            /* 05 and the note are simply there — no fade. The first four take
+               their turns. */
+            gsap.utils
+              .toArray<HTMLElement>(".hero-photo")
+              .filter(
+                (plate) =>
+                  plate.dataset.heroPlate !== "e" &&
+                  plate.dataset.heroPlate !== "note",
+              )
+              .forEach((plate) => {
               /* A plate already on screen when the page lands must start
                  settled: only its exit is scrubbed. A plate further down rises
                  in first, then leaves. */
@@ -289,6 +298,30 @@ export function ScrollMotion() {
 
             /* The surface whitens once the last plate has left, then the
                canvas's own bottom padding gives a beat before About. */
+            /* Pin the copy exactly where it sits in the flow. Sticky's `top`
+               is a viewport offset, so deriving it from the element's own
+               offset means it never drifts — and because 03 and 01 come before
+               it, it holds just below them instead of colliding with them. */
+            const copy = hero.querySelector<HTMLElement>(".hero-text");
+            const pinCopy = () => {
+              if (!copy) return;
+              /* `offsetTop` resolves against an offset parent that is not the
+                 hero, so measure from the hero's own box instead. Only at the
+                 top of the page: while pinned the rect already includes the
+                 sticky offset. */
+              if (window.scrollY > 0) return;
+              copy.style.top = "";
+              const heroTop = hero.getBoundingClientRect().top;
+              const copyTop = copy.getBoundingClientRect().top;
+              copy.style.top = `${Math.round(copyTop - heroTop)}px`;
+            };
+
+            pinCopy();
+            window.requestAnimationFrame(pinCopy);
+            window.addEventListener("resize", pinCopy);
+
+            /* The surface whitens once the last plate has left, then the
+               canvas's own bottom padding gives a beat before About. */
             const lastPlate = hero.querySelector<HTMLElement>(
               ".hero-photo--note",
             );
@@ -303,6 +336,11 @@ export function ScrollMotion() {
             });
 
             paintWhite(flip, 0);
+
+            return () => {
+              window.removeEventListener("resize", pinCopy);
+              if (copy) copy.style.top = "";
+            };
           });
 
           heroMm.add("(min-width: 768px)", () => {
