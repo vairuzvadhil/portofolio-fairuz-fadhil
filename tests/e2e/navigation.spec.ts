@@ -270,3 +270,22 @@ test("footer exposes navigation, contact, and social links", async ({
     footer.getByRole("link", { name: /LinkedIn/ }),
   ).toHaveAttribute("href", "https://www.linkedin.com/in/fairuzfadhil");
 });
+
+test("the navbar returns when arriving from a scrolled page", async ({
+  page,
+}) => {
+  /* Leaving a page while the navbar is sliding away used to carry the hidden
+     state into the next route. The destination starts at the top, so no scroll
+     event fires and the navbar stays invisible — reported on /about after
+     clicking "More About Me" in the home page's about section. */
+  await page.goto("/");
+  await page.locator(".about-cta").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+
+  await page.locator(".about-cta").click();
+  await expect(page).toHaveURL(/\/about$/);
+
+  const header = page.locator(".site-header");
+  await expect(header).not.toHaveAttribute("data-scrolling", "true");
+  await expect(header).toHaveCSS("opacity", "1");
+});

@@ -193,11 +193,11 @@ export function SiteHeader() {
       return;
     }
 
-    // A case study never hides its navbar, so a hidden state inherited from
-    // the route we came from has to be dropped on arrival.
-    if (isCaseStudy) {
-      header.removeAttribute("data-scrolling");
-    }
+    /* A route change starts at the top of the next page, so a hidden state
+       inherited from the route we came from has to be dropped on arrival —
+       otherwise arriving on a page from a scrolled one leaves the navbar
+       invisible, with no scroll event to restore it. */
+    header.removeAttribute("data-scrolling");
 
     let timer: number | undefined;
     let frame = 0;
