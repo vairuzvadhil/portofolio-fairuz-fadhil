@@ -27,7 +27,7 @@ export const site = {
   name: "Fairuz Fadhil",
   role: "Product Designer",
   description:
-    "Product Designer who believes meaningful products begin with curiosity — before searching for answers in the data.",
+    "I'm Fairuz, a product designer who believes meaningful product begin with curiosity, from nothing into something with design + code.",
   email,
   location: "Tangerang & Jakarta",
   copyright: "©2026 Fairuz Fadhil",
