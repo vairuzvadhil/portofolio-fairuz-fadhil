@@ -32,6 +32,9 @@ export const site = {
   location: "Tangerang & Jakarta",
   copyright: "©2026 Fairuz Fadhil",
   social,
+  analytics: {
+    googleTagManagerId: "GTM-MSSLQV3G",
+  },
   navigation: {
     primary: primaryNav,
     footer: primaryNav.filter((item) => item.inFooter),

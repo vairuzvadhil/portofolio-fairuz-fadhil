@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Anton, Averia_Serif_Libre, Plus_Jakarta_Sans } from "next/font/google";
 import { site } from "@/components/site-config";
 import { PageTransition } from "@/components/page-transition";
@@ -43,6 +44,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PageTransition />
         <SiteHeader />
         {children}
+        <Script
+          src={`https://www.googletagmanager.com/gtm.js?id=${site.analytics.googleTagManagerId}`}
+          strategy="beforeInteractive"
+        />
+        <Script id="google-tag-manager" strategy="beforeInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
       </body>
     </html>
   );
