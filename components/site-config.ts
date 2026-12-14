@@ -33,7 +33,7 @@ export const site = {
   copyright: "©2026 Fairuz Fadhil",
   social,
   analytics: {
-    googleTagManagerId: "GTM-MSSLQV3G",
+    googleTagId: "G-9BBPT3RN2N",
   },
   navigation: {
     primary: primaryNav,

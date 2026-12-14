@@ -45,10 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         {children}
         <Script
-          src={`https://www.googletagmanager.com/gtm.js?id=${site.analytics.googleTagManagerId}`}
+          src={`https://www.googletagmanager.com/gtm.js?id=${site.analytics.googleTagId}`}
           strategy="beforeInteractive"
         />
-        <Script id="google-tag-manager" strategy="beforeInteractive">
+        <Script id="google-tag" strategy="beforeInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`}
