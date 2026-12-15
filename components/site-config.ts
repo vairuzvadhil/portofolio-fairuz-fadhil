@@ -24,6 +24,7 @@ const social: SocialLink[] = [
 ];
 
 export const site = {
+  url: "https://www.fairuzfadhil.com",
   name: "Fairuz Fadhil",
   role: "Product Designer",
   description:

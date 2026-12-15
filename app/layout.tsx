@@ -29,6 +29,7 @@ const averia = Averia_Serif_Libre({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: `${site.name} | ${site.role}`,
   description: site.description,
   twitter: { card: "summary_large_image" },
