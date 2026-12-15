@@ -635,18 +635,23 @@ html.lenis body {
    that needs 228 plus 128 of padding and 64 of gaps. Capping the unit by what is
    left over is what stops 04 from overgrowing its rows and colliding with the
    note at 1023px — and it keeps the plates the same size either side of the 1024
-   boundary, where desktop applies the same height budget. */
+   boundary, where desktop applies the same height budget.
+
+   The token is a *length* (`1px` at scale 1) rather than a unitless factor, so
+   the caps divide a length by a plain number. Dividing one length by another
+   for a unitless ratio is CSS typed arithmetic, which older engines reject
+   outright — and a rejected cap would invalidate every width that reads it. */
 .hero-canvas {
   position: relative;
   display: grid;
   --hero-gap: 16px;
   --hero-u: min(
-    1,
+    1px,
     calc(
       (100vw - 2 * var(--layout-margin-inline) - 2 * var(--hero-gap)) / 3 * 0.94 /
-        185px
+        185
     ),
-    calc((100svh - 420px) / 552px)
+    calc((100svh - 420px) / 552)
   );
   height: 100%;
   max-width: 1440px;
@@ -747,38 +752,38 @@ html.lenis body {
    wholesale with the Figma collage; see the ≥1024px block. */
 .hero-photo--a {
   grid-area: a;
-  width: calc(183px * var(--hero-u));
+  width: calc(183 * var(--hero-u));
   aspect-ratio: 183 / 144;
 }
 
 .hero-photo--c {
   grid-area: c;
-  width: calc(80px * var(--hero-u));
+  width: calc(80 * var(--hero-u));
   aspect-ratio: 80 / 115;
 }
 
 .hero-photo--b {
   grid-area: b;
-  width: calc(146px * var(--hero-u));
+  width: calc(146 * var(--hero-u));
   aspect-ratio: 146 / 168;
 }
 
 .hero-photo--d {
   grid-area: d;
-  width: calc(185px * var(--hero-u));
+  width: calc(185 * var(--hero-u));
   aspect-ratio: 185 / 269;
 }
 
 .hero-photo--e {
   grid-area: e;
-  width: calc(185px * var(--hero-u));
+  width: calc(185 * var(--hero-u));
   aspect-ratio: 185 / 145;
 }
 
 /* The handmade note — no index label, so its media has no 22px index gap. */
 .hero-photo--note {
   grid-area: n;
-  width: calc(139px * var(--hero-u));
+  width: calc(139 * var(--hero-u));
   aspect-ratio: 1;
 }
 
@@ -1498,16 +1503,20 @@ html.lenis body {
    part is `100svh − header − 16 − 228`, and `k` is that divided by 678. The
    symmetric 8px insets cancel out of the band's centre, and the block's centre is
    106px·k below the copy's, so the copy lands at `bandCentre − 106px·k`. At k = 1
-   that is ~20px below the file's own copy y, and the block never clips. */
+   that is ~20px below the file's own copy y, and the block never clips.
+
+   Like `--hero-u`, `--hero-k` is a length (`1px` at k = 1): each cap divides by
+   a plain number instead of a length, so engines without CSS typed arithmetic
+   still resolve the token instead of dropping the whole collage. */
 @media (min-width: 1024px) {
   .hero-canvas {
     --hero-k: min(
-      1,
-      calc((100svh - var(--layout-header-height) - 16px - 228px) / 678px),
-      calc((50vw - var(--layout-margin-inline) - 291px) / 310px)
+      1px,
+      calc((100svh - var(--layout-header-height) - 16px - 228px) / 678),
+      calc((50vw - var(--layout-margin-inline) - 291px) / 310)
     );
     --hero-copy-y: calc(
-      (100svh + var(--layout-header-height)) / 2 - 106px * var(--hero-k)
+      (100svh + var(--layout-header-height)) / 2 - 106 * var(--hero-k)
     );
     display: block;
   }
@@ -1526,25 +1535,25 @@ html.lenis body {
 
   /* 01 — above the copy, clear of it by 89px at 1:1. */
   .hero-photo--a {
-    left: calc(50% - 294px * var(--hero-k));
-    top: calc(var(--hero-copy-y) - 114px - 233px * var(--hero-k));
-    width: calc(183px * var(--hero-k));
+    left: calc(50% - 294 * var(--hero-k));
+    top: calc(var(--hero-copy-y) - 114px - 233 * var(--hero-k));
+    width: calc(183 * var(--hero-k));
     margin: 0;
   }
 
   /* 03 — above, tucked against the copy's right edge. */
   .hero-photo--c {
-    left: calc(50% + 316px * var(--hero-k));
-    top: calc(var(--hero-copy-y) - 114px - 150px * var(--hero-k));
-    width: calc(80px * var(--hero-k));
+    left: calc(50% + 316 * var(--hero-k));
+    top: calc(var(--hero-copy-y) - 114px - 150 * var(--hero-k));
+    width: calc(80 * var(--hero-k));
     margin: 0;
   }
 
   /* 02 — beside the copy, 99px below its top edge at 1:1. */
   .hero-photo--b {
-    left: calc(50% - 291px - 308px * var(--hero-k));
-    top: calc(var(--hero-copy-y) - 114px + 99px * var(--hero-k));
-    width: calc(146px * var(--hero-k));
+    left: calc(50% - 291px - 308 * var(--hero-k));
+    top: calc(var(--hero-copy-y) - 114px + 99 * var(--hero-k));
+    width: calc(146 * var(--hero-k));
     margin: 0;
   }
 
@@ -1553,26 +1562,26 @@ html.lenis body {
      above the copy (z 3) to pass in front of the headline and CTA as it rolls
      away; the other plates never cross that band. */
   .hero-photo--e {
-    left: calc(50% + 11px * var(--hero-k));
-    top: calc(var(--hero-copy-y) + 114px + 104px * var(--hero-k));
-    width: calc(185px * var(--hero-k));
+    left: calc(50% + 11 * var(--hero-k));
+    top: calc(var(--hero-copy-y) + 114px + 104 * var(--hero-k));
+    width: calc(185 * var(--hero-k));
     margin: 0;
     z-index: 4;
   }
 
   /* 04 — below, against the right margin. */
   .hero-photo--d {
-    left: calc(50% + 291px + 125px * var(--hero-k));
-    top: calc(var(--hero-copy-y) + 114px + 122px * var(--hero-k));
-    width: calc(185px * var(--hero-k));
+    left: calc(50% + 291px + 125 * var(--hero-k));
+    top: calc(var(--hero-copy-y) + 114px + 122 * var(--hero-k));
+    width: calc(185 * var(--hero-k));
     margin: 0;
   }
 
   /* The note — last, at the bottom of the left column. */
   .hero-photo--note {
-    left: calc(50% - 396px * var(--hero-k));
-    top: calc(var(--hero-copy-y) + 114px + 306px * var(--hero-k));
-    width: calc(139px * var(--hero-k));
+    left: calc(50% - 396 * var(--hero-k));
+    top: calc(var(--hero-copy-y) + 114px + 306 * var(--hero-k));
+    width: calc(139 * var(--hero-k));
     margin: 0;
   }
 }
@@ -1597,10 +1606,10 @@ html.lenis body {
     /* The hero flows here instead of pinning, so there is no one-screen budget:
        drop the height cap and let the width cap alone size the plates. */
     --hero-u: min(
-      1,
+      1px,
       calc(
         (100vw - 2 * var(--layout-margin-inline) - 2 * var(--hero-gap)) / 3 *
-          0.94 / 185px
+          0.94 / 185
       )
     );
   }

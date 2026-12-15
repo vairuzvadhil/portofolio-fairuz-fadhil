@@ -509,6 +509,31 @@ test("hero scales every plate from one unit, so Figma's size order survives", as
   expect(unitScale[390]).toBeLessThan(unitScale[1440] * 0.85);
 });
 
+test("hero scale maths never divides a length by a length", async ({ page }) => {
+  await page.goto("/");
+
+  // Length ÷ length → unitless number is CSS typed arithmetic, which older
+  // engines reject: the custom property becomes invalid, and every plate
+  // drops its top/left/width and collapses to the top of the hero. The scale
+  // caps must divide by plain numbers so the collage holds in every browser.
+  const lengthDivisors = await page.evaluate(() => {
+    const css = [...document.styleSheets]
+      .flatMap((sheet) => {
+        try {
+          return [...sheet.cssRules].map((rule) => rule.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join("\n");
+    return (
+      css.match(/\/\s*[\d.]+(?:px|rem|em|vw|vh|svw|svh|dvh|lvh|%)/g) ?? []
+    );
+  });
+
+  expect(lengthDivisors).toEqual([]);
+});
+
 test("hero plate size does not step across the 1024 boundary", async ({
   page,
 }) => {
