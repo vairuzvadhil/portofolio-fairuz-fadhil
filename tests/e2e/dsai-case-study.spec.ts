@@ -88,7 +88,7 @@ test("DSAI meta block reports role, timeline, team, and tools", async ({
   await expect(meta.getByText("Hendra Sasmerta")).toBeVisible();
   await expect(meta.getByText("Figma Design", { exact: true })).toBeVisible();
 
-  await expect(page.locator(".cs-stat__value")).toHaveText("85%");
+  await expect(page.locator(".cs-stat__value")).toHaveText("86%");
 });
 
 test("DSAI videos ship with a poster at their published paths", async ({

@@ -94,7 +94,7 @@ Catatan: item Contact di menu masih berupa `mailto:` dari konfigurasi situs samp
 
 | Slug | Order | Featured | Client | Project name | Statistik |
 | --- | --- | --- | --- | --- | --- |
-| `hukomonline-dsai` | 1 | Ya | Hukomonline.com | DSAI | 85% |
+| `hukomonline-dsai` | 1 | Ya | Hukomonline.com | DSAI | 86% |
 | `cazbox-supply-management` | 2 | Ya | Cazbox Supply Management | Dashboard | +45% |
 | `bkkbn-mobile-apps` | 3 | Ya | Cazbox White-Label | BKKBN Mobile Apps | — |
 

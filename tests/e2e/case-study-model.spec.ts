@@ -117,7 +117,7 @@ test("impact metrics render from project data, not page copy", async ({
 
   await page.goto("/works/hukomonline-dsai");
   await expect(page.locator(".cs-stat__label")).toHaveText("IMPLEMENTED");
-  await expect(page.locator(".cs-stat__value")).toHaveText("85%");
+  await expect(page.locator(".cs-stat__value")).toHaveText("86%");
 });
 
 /**

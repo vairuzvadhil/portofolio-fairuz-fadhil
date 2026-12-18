@@ -23,7 +23,7 @@ const projectCatalog: Project[] = [
     caseStudy: dsaiCaseStudy,
     stats: [
       {
-        value: "85%",
+        value: "86%",
         caption: "Implemented across reusable components.",
       },
     ],

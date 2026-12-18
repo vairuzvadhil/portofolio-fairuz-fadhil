@@ -89,7 +89,7 @@ export const dsaiCaseStudy: CaseStudy = {
   ],
   stat: {
     label: "IMPLEMENTED",
-    value: "85%",
+    value: "86%",
     caption: "across reusable components.",
   },
   sections: [
@@ -452,7 +452,7 @@ export const dsaiCaseStudy: CaseStudy = {
           kind: "points",
           heading: "In this project, I made an impact:",
           items: [
-            "Standardized across 85% of reusable components.",
+            "Standardized across 86% of reusable components.",
             "Building a more consistent Design System.",
             "Centralized design decisions for easier maintenance.",
           ],
